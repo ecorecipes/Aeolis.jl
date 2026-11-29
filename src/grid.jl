@@ -134,7 +134,7 @@ quasi-2-D grid of three identical rows, as in AeoLiS), grid spacing and orientat
 composition, wind, vegetation and fences. Returns `(model, state)`.
 """
 function setup_model(p::AeolisParameters; T::Type{<:AbstractFloat}=Float64,
-                     rng::Random.AbstractRNG=Random.Xoshiro(0))
+                     rng::Random.AbstractRNG=Random.Xoshiro(0), traits=nothing)
     _check_inputs(p)
     xg = p.xgrid_file
     if ndims(xg) == 1
@@ -184,7 +184,7 @@ function setup_model(p::AeolisParameters; T::Type{<:AbstractFloat}=Float64,
     initialize_grid!(s, model)
     initialize_bed!(s, model)
     initialize_wind!(s, model)
-    initialize_vegetation!(s, model)
+    initialize_vegetation!(s, model; traits)
     initialize_fences!(s, model)
     copyto_state!(model.prev, s)
     return model, s

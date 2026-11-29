@@ -22,6 +22,7 @@ using SciMLBase: SciMLBase, CallbackSet, DiscreteCallback, EnsembleProblem, Retu
 using DataInterpolations: DataInterpolations
 using Dates: Dates
 using DelimitedFiles: DelimitedFiles
+using EcologicalInterfaces: EcologicalInterfaces, NoIntervention
 using FFTW: FFTW
 using LinearAlgebra: LinearAlgebra
 using LinearSolve: LinearSolve
@@ -56,6 +57,7 @@ include("erosion.jl")
 include("solvers.jl")
 include("model.jl")
 include("problem.jl")
+include("interfaces.jl")
 include("config.jl")
 include("recipes.jl")
 include("precompile.jl")

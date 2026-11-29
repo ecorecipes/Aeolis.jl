@@ -10,6 +10,7 @@ using NonlinearSolveFirstOrder: NewtonRaphson
     include("test_processes.jl")
     include("test_marram.jl")
     include("test_problem.jl")
+    include("test_interfaces.jl")
     include("test_steadystate.jl")
     include("test_reference.jl")
     include("test_netcdf.jl")

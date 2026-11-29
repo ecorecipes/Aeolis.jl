@@ -9,7 +9,7 @@ Vegetation cover from `veg_file` (negative values set to zero), height
 `hveg_max * sqrt(cover)`, and the vegetated cells. With `veg_model = marram`, marram grass is
 set up from the cover ([`initialize_marram!`](@ref)).
 """
-function initialize_vegetation!(s::AeolisState, m::AeolisModel)
+function initialize_vegetation!(s::AeolisState, m::AeolisModel; traits=nothing)
     p = m.p
     if p.veg_file !== nothing
         s.rhoveg .= _as_grid(eltype(s.zb), p.veg_file, m.nx + 1, m.ny + 1, :veg_file)
@@ -23,7 +23,7 @@ function initialize_vegetation!(s::AeolisState, m::AeolisModel)
     if p.vegshear_type == :okin
         m.okin = RotationGrid(p.dx, p.dy, 100.0)
     end
-    p.process_vegetation && p.veg_model == :marram && initialize_marram!(s, m)
+    p.process_vegetation && p.veg_model == :marram && initialize_marram!(s, m; traits)
     return s
 end
 

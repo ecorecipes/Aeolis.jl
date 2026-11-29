@@ -15,9 +15,10 @@ Set up marram grass on the grid:
 - root-zone moisture at field capacity, no soil-biota pressure;
 - a colonisation threshold for every cell, from the model's random number generator.
 """
-function initialize_marram!(s::AeolisState, m::AeolisModel)
+function initialize_marram!(s::AeolisState, m::AeolisModel;
+                            traits::Union{Nothing,MarramTraits}=nothing)
     p = m.p
-    tr = marram_traits(p)
+    tr = traits === nothing ? marram_traits(p) : traits
     w = p.veg_water_file
     rain = w === nothing ? nothing : CircularSeries(w[:, 1], w[:, 2])
     pet = w === nothing ? nothing : CircularSeries(w[:, 1], w[:, 3])

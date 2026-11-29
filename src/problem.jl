@@ -140,35 +140,45 @@ function default_algorithm(p::AeolisParameters)
 end
 
 """
-    AeolisProblem(p::AeolisParameters; tspan=(p.tstart, p.tstop), u0=nothing)
+    AeolisProblem(p::AeolisParameters; tspan=(p.tstart, p.tstop), u0=nothing,
+                  callback=nothing, traits=nothing)
     AeolisProblem(configfile::AbstractString; kwargs...)
 
 An AeoLiS simulation from `tspan[1]` to `tspan[2]`. Like AeoLiS, steps are taken while the
-time is at most `tspan[2]`. `u0` replaces the initial state built from the parameters. A
-configuration file is read with [`read_config`](@ref).
+time is at most `tspan[2]`. `u0` replaces the initial state built from the parameters,
+`callback` attaches default SciMLBase discrete callbacks, and `traits` supplies in-memory
+[`MarramTraits`](@ref) overriding `p.veg_traits_file`. A configuration file is read with
+[`read_config`](@ref).
 """
-struct AeolisProblem{U} <: SciMLBase.AbstractSciMLProblem
+struct AeolisProblem{U,C} <: SciMLBase.AbstractSciMLProblem
     p::AeolisParameters
     tspan::Tuple{Float64,Float64}
     u0::U
+    callback::C
+    traits::Union{Nothing,MarramTraits}
 end
-function AeolisProblem(p::AeolisParameters; tspan=(p.tstart, p.tstop), u0=nothing)
+function AeolisProblem(p::AeolisParameters, tspan::Tuple{Float64,Float64}, u0)
+    return AeolisProblem(p, tspan, u0, nothing, nothing)
+end
+function AeolisProblem(p::AeolisParameters; tspan=(p.tstart, p.tstop), u0=nothing,
+                       callback=nothing, traits::Union{Nothing,MarramTraits}=nothing)
     tspan = (Float64(tspan[1]), Float64(tspan[2]))
     p.tstart == tspan[1] && p.tstop == tspan[2] ||
         (p = remake_parameters(p; tstart=tspan[1], tstop=tspan[2]))
-    return AeolisProblem(p, tspan, u0)
+    return AeolisProblem(p, tspan, u0, callback, traits)
 end
 AeolisProblem(file::AbstractString; kwargs...) = AeolisProblem(read_config(file); kwargs...)
 
 """
-    remake(prob::AeolisProblem; p=prob.p, tspan=prob.tspan, u0=prob.u0, kwargs...)
+    remake(prob::AeolisProblem; p=prob.p, tspan=prob.tspan, u0=prob.u0,
+           callback=prob.callback, traits=prob.traits, kwargs...)
 
 A copy of `prob` with parts replaced; other keywords replace parameters.
 """
 function SciMLBase.remake(prob::AeolisProblem; p=prob.p, tspan=prob.tspan, u0=prob.u0,
-                          kwargs...)
+                          callback=prob.callback, traits=prob.traits, kwargs...)
     isempty(kwargs) || (p = remake_parameters(p; kwargs...))
-    return AeolisProblem(p; tspan, u0)
+    return AeolisProblem(p; tspan, u0, callback, traits)
 end
 
 function Base.show(io::IO, ::MIME"text/plain", prob::AeolisProblem)
@@ -373,6 +383,11 @@ function _save!(integ; force::Bool=false)
     return integ
 end
 
+_combine_callbacks(::Nothing, ::Nothing) = nothing
+_combine_callbacks(::Nothing, cb) = cb
+_combine_callbacks(cb, ::Nothing) = cb
+_combine_callbacks(a, b) = SciMLBase.CallbackSet(a, b)
+
 function _discrete_callbacks(cb)
     cb === nothing && return ()
     if cb isa SciMLBase.CallbackSet
@@ -408,7 +423,7 @@ function CommonSolve.init(prob::AeolisProblem,
                           rng::Random.AbstractRNG=Random.Xoshiro(0),
                           T::Type{<:AbstractFloat}=Float64)
     p = prob.p
-    model, s = setup_model(p; T, rng)
+    model, s = setup_model(p; T, rng, traits=prob.traits)
     prob.u0 === nothing || copyto_state!(s, prob.u0)
     t0 = prob.tspan[1]
     if restart !== nothing
@@ -426,14 +441,15 @@ function CommonSolve.init(prob::AeolisProblem,
         a .= v
         fx[Symbol(k)] = copy(a)
     end
-    integ = AeolisIntegrator(prob, alg, model, s, t0, 0.0, Float64(dt), callback, tst,
+    cb_all = _combine_callbacks(prob.callback, callback)
+    integ = AeolisIntegrator(prob, alg, model, s, t0, 0.0, Float64(dt), cb_all, tst,
                              saveat isa AbstractVector ? Float64.(saveat) : Float64(saveat),
                              save_list, Dict{Symbol,_Stats}(), 0, 0.0, Float64[],
                              Dict{Symbol,Vector{Array{T}}}(), fx,
                              restart_every === nothing ? nothing : Float64(restart_every),
                              restart_file, 0.0, false, false, SciMLBase.ReturnCode.Default)
     _stats_clear!(integ)
-    for cb in _discrete_callbacks(callback)
+    for cb in _discrete_callbacks(cb_all)
         cb.initialize(cb, integ.u, integ.t, integ)
     end
     _save!(integ)
@@ -544,7 +560,8 @@ end
 Restart the integrator from the initial state of its problem, clearing saved output.
 """
 function SciMLBase.reinit!(integ::AeolisIntegrator)
-    model, s = setup_model(integ.prob.p; T=eltype(integ.u.zb), rng=integ.model.rng)
+    model, s = setup_model(integ.prob.p; T=eltype(integ.u.zb), rng=integ.model.rng,
+                           traits=integ.prob.traits)
     integ.prob.u0 === nothing || copyto_state!(s, integ.prob.u0)
     integ.model = model
     integ.u = s
