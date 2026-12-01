@@ -269,6 +269,68 @@ end
     @test eroded(2.5, 10.0) / bare ≈ 0.5 atol = 0.06
 end
 
+@testset "integrated shear resistance" begin
+    tr = MarramTraits()
+    # Zero-root cell has zero root shear resistance, positive total resistance with bare sand
+    bare_cell = MarramCell()
+    @test integrated_shear_resistance(bare_cell) == 0.0
+    @test integrated_shear_resistance(bare_cell, tr) == 0.0
+    @test integrated_shear_resistance(bare_cell, tr; include_bare_sand=true) ≈
+          tr.tau0 * bare_cell.zr
+    @test integrated_shear_resistance(bare_cell, tr; include_bare_sand=true) >
+          integrated_shear_resistance(bare_cell, tr; include_bare_sand=false)
+
+    # Zero rooted layer depth yields zero resistance even with roots or bare sand
+    eroded_cell = MarramCell(; N=100.0, Br=0.6, zr=0.0)
+    @test integrated_shear_resistance(eroded_cell, tr) == 0.0
+    @test integrated_shear_resistance(eroded_cell, tr; include_bare_sand=true) == 0.0
+
+    # Exact formula parity for a rooted cell
+    cell = MarramCell(; N=350.0, h=0.6, Br=0.5, zr=0.6)
+    cr_cell = Aeolis.reinforcement(cell.Br, cell.zr, tr)
+    @test integrated_shear_resistance(cell, tr) ≈ cr_cell * cell.zr
+    @test integrated_shear_resistance(cell, tr; include_bare_sand=true) ≈
+          (cr_cell + tr.tau0) * cell.zr
+    @test integrated_shear_resistance(cell, tr; include_bare_sand=true) >
+          integrated_shear_resistance(cell, tr; include_bare_sand=false)
+
+    # Continuous accretion trajectory: zr grows toward zr_max, diluting RAR while
+    # depth-integrated shear resistance strictly increases
+    rar_of(c) = tr.f_fine * max(c.Br, 0.0) / (tr.rho_root * max(c.zr, tr.zr_min_cr))
+    c = MarramCell(; N=400.0, h=0.7, Br=1.0, zr=0.3, s=tr.s_fc, zdot=0.0028)
+    forcing = (; doy=180.0, dzb=0.0028, s=tr.s_fc)
+    traj = MarramCell[c]
+    for _ in 1:6
+        c = marram_step(c, forcing, tr, 60.0)
+        push!(traj, c)
+    end
+    zrs = [x.zr for x in traj]
+    rars = [rar_of(x) for x in traj]
+    crs = [Aeolis.reinforcement(x.Br, x.zr, tr) for x in traj]
+    isrs = integrated_shear_resistance(traj, tr)
+    isrs_total = integrated_shear_resistance(traj, tr; include_bare_sand=true)
+
+    @test all(diff(zrs) .> 0)
+    @test zrs[end] > 1.2 && zrs[end] <= tr.zr_max
+    @test all(diff(rars) .< 0)            # RAR strictly diluted by deepening rooted column
+    @test crs[end] < crs[1]               # surface c_r drops once zr passes c_max saturation
+    @test all(diff(isrs) .> 0)            # depth-integrated c_r * z_r strictly increases
+    @test isrs[end] > 2.0 * isrs[1]
+    @test all(diff(isrs_total) .> 0)
+    @test all(isrs_total .> isrs)
+
+    # Vector and 2D grid dispatch
+    grid = [bare_cell cell; traj[3] traj[end]]
+    res_grid = integrated_shear_resistance(grid, tr)
+    @test size(res_grid) == (2, 2)
+    @test eltype(res_grid) == Float64
+    @test res_grid[1, 1] == 0.0
+    @test res_grid[1, 2] == integrated_shear_resistance(cell, tr)
+    @test res_grid[2, 2] == isrs[end]
+    res_grid_bare = integrated_shear_resistance(grid, tr; include_bare_sand=true)
+    @test all(res_grid_bare .> res_grid)
+end
+
 @testset "marram trait sampling" begin
     tr = MarramTraits()
     r = marram_ranges()

@@ -72,6 +72,7 @@ marram_rates
 marram_step
 simulate_marram
 marram_experiment
+integrated_shear_resistance
 ```
 
 ## The grid model

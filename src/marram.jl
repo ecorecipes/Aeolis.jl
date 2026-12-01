@@ -784,6 +784,43 @@ Base.@kwdef struct MarramCell
 end
 
 """
+    integrated_shear_resistance(cell::MarramCell, tr::MarramTraits=MarramTraits();
+                                include_bare_sand=false) -> Float64
+    integrated_shear_resistance(cells::AbstractArray{<:MarramCell},
+                                tr::MarramTraits=MarramTraits();
+                                include_bare_sand=false) -> AbstractArray{Float64}
+
+Depth-integrated shear resistance (kN m⁻¹) over the rooted sand column of thickness `z_r`
+(`max(cell.zr, 0.0)` m):
+
+- With `include_bare_sand = false` (default): `c_r * z_r`, the root-reinforcement integral,
+  where `c_r = reinforcement(cell.Br, z_r, tr)` is in kPa (= kN m⁻²).
+- With `include_bare_sand = true`: `(c_r + tr.tau0) * z_r`, adding the moist bare-sand
+  shear strength `tr.tau0` (kPa; [Erikson2007](@citet)) over the same rooted column,
+  matching the rooted-layer resistance weighting `1 + c_r / tau0` used in
+  [`Aeolis.dune_erosion!`](@ref).
+
+Under continuous sand accretion, the rooted layer `z_r` grows toward `tr.zr_max` while root
+mass `Br` increases with burial-stimulated root:shoot allocation. Spreading fine roots over
+a deeper column dilutes the volumetric root area ratio (`RAR`)—so surface cohesion `c_r` can
+decrease once `z_r` grows past the `tr.c_max` saturation depth—yet the depth-integrated
+shear resistance `c_r * z_r` increases substantially, capturing the stronger total erosion
+resistance of a deeply rooted, accreting foredune.
+"""
+function integrated_shear_resistance(cell::MarramCell, tr::MarramTraits=MarramTraits();
+                                     include_bare_sand::Bool=false)
+    zr = max(cell.zr, 0.0)
+    cr = reinforcement(cell.Br, zr, tr)
+    return (include_bare_sand ? cr + tr.tau0 : cr) * zr
+end
+
+function integrated_shear_resistance(cells::AbstractArray{<:MarramCell},
+                                     tr::MarramTraits=MarramTraits();
+                                     include_bare_sand::Bool=false)
+    return map(c -> integrated_shear_resistance(c, tr; include_bare_sand), cells)
+end
+
+"""
     marram_rates(cell, forcing, tr)
 
 Every multiplier and rate of the marram model for `cell` (a [`MarramCell`](@ref)) under
