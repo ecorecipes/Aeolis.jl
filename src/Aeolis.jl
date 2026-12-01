@@ -22,7 +22,7 @@ using SciMLBase: SciMLBase, CallbackSet, DiscreteCallback, EnsembleProblem, Retu
 using DataInterpolations: DataInterpolations
 using Dates: Dates
 using DelimitedFiles: DelimitedFiles
-using EcologicalInterfaces: EcologicalInterfaces, NoIntervention
+using EcologicalInterfaces: EcologicalInterfaces, AbstractEcologicalAction, NoIntervention
 using FFTW: FFTW
 using LinearAlgebra: LinearAlgebra
 using LinearSolve: LinearSolve
@@ -57,6 +57,7 @@ include("erosion.jl")
 include("solvers.jl")
 include("model.jl")
 include("problem.jl")
+include("decision.jl")
 include("interfaces.jl")
 include("config.jl")
 include("recipes.jl")
@@ -77,5 +78,8 @@ export read_config, write_config, run_config, write_netcdf, load_array
 export save_restart
 export init, solve, solve!, step!, remake, reinit!, terminate!, u_modified!, add_tstop!
 export CallbackSet, DiscreteCallback, EnsembleProblem, ReturnCode
+export AbstractCoastalAction, BeachNourishment, SandFenceAction, VegetationPlanting,
+       CoastalManagementAction, ManagedAeolisProblem
+export aeolis_utility, aeolis_decision_problem, aeolis_monitoring_study
 
 end
