@@ -14,19 +14,21 @@ as an optional weak dependency; `DecisionAnalysis.jl` carries no reference to `A
 module AeolisDecisionAnalysisExt
 
 using Aeolis: Aeolis, AbstractAeolisAlgorithm, AbstractCoastalAction, AeolisProblem,
-              ManagedAeolisProblem, default_algorithm, solve
+    ManagedAeolisProblem, default_algorithm, solve
 using DecisionAnalysis: DecisionAnalysis, AbstractRegression, AbstractStudyDesign,
-                        DecisionProblem, FunctionUtility, SampleBelief, SplineRegression,
-                        SummaryStatistics, outcomes, payoff_table
+    DecisionProblem, FunctionUtility, SampleBelief, SplineRegression,
+    SummaryStatistics, outcomes, payoff_table
 using EcologicalInterfaces: AbstractUtility, NoIntervention, outcome, simulate,
-                            with_parameters
+    with_parameters
 using Random: AbstractRNG, Xoshiro
 
 # ─── Utility & DecisionProblem builders ───────────────────────────────────────
 
-function _aeolis_utility(; metric::Symbol=:dune_volume, benefit_weight::Real=1.0,
-                         erosion_penalty::Real=0.0, vegetation_weight::Real=0.0,
-                         cost_weight::Real=1.0, fn=nothing)
+function _aeolis_utility(;
+        metric::Symbol = :dune_volume, benefit_weight::Real = 1.0,
+        erosion_penalty::Real = 0.0, vegetation_weight::Real = 0.0,
+        cost_weight::Real = 1.0, fn = nothing
+    )
     bw = Float64(benefit_weight)
     ep = Float64(erosion_penalty)
     vw = Float64(vegetation_weight)
@@ -40,9 +42,9 @@ function _aeolis_utility(; metric::Symbol=:dune_volume, benefit_weight::Real=1.0
     (isfinite(cw) && cw >= 0.0) ||
         throw(ArgumentError("cost_weight must be finite and nonnegative, got $cost_weight"))
     if fn !== nothing
-        return FunctionUtility(o -> Float64(fn(o)); name=:aeolis_custom)
+        return FunctionUtility(o -> Float64(fn(o)); name = :aeolis_custom)
     end
-    return FunctionUtility(; name=metric) do o
+    return FunctionUtility(; name = metric) do o
         haskey(o, metric) ||
             throw(ArgumentError("outcome $(keys(o)) has no field :$metric"))
         er = haskey(o, :erosion_volume) ? Float64(o.erosion_volume) : 0.0
@@ -54,11 +56,11 @@ end
 
 function _normalise_actions(actions)
     if actions isa NamedTuple
-        return Pair{Symbol,Any}[Symbol(k) => v for (k, v) in pairs(actions)]
+        return Pair{Symbol, Any}[Symbol(k) => v for (k, v) in pairs(actions)]
     elseif actions isa AbstractDict
-        return Pair{Symbol,Any}[Symbol(k) => v for (k, v) in pairs(actions)]
+        return Pair{Symbol, Any}[Symbol(k) => v for (k, v) in pairs(actions)]
     end
-    out = Pair{Symbol,Any}[]
+    out = Pair{Symbol, Any}[]
     for (i, item) in enumerate(actions)
         if item isa Pair
             push!(out, Symbol(first(item)) => last(item))
@@ -73,34 +75,40 @@ function _normalise_actions(actions)
     return out
 end
 
-function _aeolis_decision_problem(prob, actions, draws; utility=nothing,
-                                  metric::Symbol=:dune_volume, benefit_weight::Real=1.0,
-                                  erosion_penalty::Real=0.0, vegetation_weight::Real=0.0,
-                                  cost_weight::Real=1.0, replicates::Integer=1,
-                                  seed::Integer=1, baseline=nothing, feasible=nothing,
-                                  belief=nothing)
+function _aeolis_decision_problem(
+        prob, actions, draws; utility = nothing,
+        metric::Symbol = :dune_volume, benefit_weight::Real = 1.0,
+        erosion_penalty::Real = 0.0, vegetation_weight::Real = 0.0,
+        cost_weight::Real = 1.0, replicates::Integer = 1,
+        seed::Integer = 1, baseline = nothing, feasible = nothing,
+        belief = nothing
+    )
     act_pairs = _normalise_actions(actions)
     isempty(act_pairs) && throw(ArgumentError("actions must be non-empty"))
     sample_bel = draws isa SampleBelief ? draws : SampleBelief(draws)
-    tbl = outcomes(prob, act_pairs, sample_bel; replicates=Int(replicates), seed=Int(seed),
-                   on_error=:throw)
+    tbl = outcomes(
+        prob, act_pairs, sample_bel; replicates = Int(replicates), seed = Int(seed),
+        on_error = :throw
+    )
     u = if utility === nothing
-        _aeolis_utility(; metric, benefit_weight, erosion_penalty, vegetation_weight,
-                        cost_weight)
+        _aeolis_utility(;
+            metric, benefit_weight, erosion_penalty, vegetation_weight,
+            cost_weight
+        )
     elseif utility isa AbstractUtility
         utility
     else
-        FunctionUtility(o -> Float64(utility(o)); name=:aeolis_custom)
+        FunctionUtility(o -> Float64(utility(o)); name = :aeolis_custom)
     end
     pt = payoff_table(tbl, u)
     bel = belief === nothing ? SampleBelief(tbl) : belief
     base_sym = baseline === nothing ? nothing : Symbol(baseline)
-    return DecisionProblem(pt, bel; feasible, baseline=base_sym)
+    return DecisionProblem(pt, bel; feasible, baseline = base_sym)
 end
 
 # ─── Gaussian topographic / LiDAR monitoring study (EVSI) ─────────────────────
 
-struct AeolisSurveyStudy{P,A} <: AbstractStudyDesign
+struct AeolisSurveyStudy{P, A} <: AbstractStudyDesign
     prob::P
     metric::Symbol
     sd::Float64
@@ -108,9 +116,11 @@ struct AeolisSurveyStudy{P,A} <: AbstractStudyDesign
     alg::A
 end
 
-function _aeolis_monitoring_study(prob; metric::Symbol=:dune_volume, sd::Real=1.0,
-                                  n::Integer=1, alg=nothing)
-    prob isa Union{AeolisProblem,ManagedAeolisProblem} ||
+function _aeolis_monitoring_study(
+        prob; metric::Symbol = :dune_volume, sd::Real = 1.0,
+        n::Integer = 1, alg = nothing
+    )
+    prob isa Union{AeolisProblem, ManagedAeolisProblem} ||
         throw(ArgumentError("prob must be an AeolisProblem or ManagedAeolisProblem, got $(typeof(prob))"))
     sdf = Float64(sd)
     (isfinite(sdf) && sdf > 0.0) ||
@@ -137,7 +147,7 @@ end
 
 function DecisionAnalysis.simulate_study(rng::AbstractRNG, s::AeolisSurveyStudy, θ)
     μ = _survey_mean(s, θ, Xoshiro(rand(rng, UInt64)))
-    return (; xbar=μ + s.sd / sqrt(s.n) * randn(rng))
+    return (; xbar = μ + s.sd / sqrt(s.n) * randn(rng))
 end
 
 function DecisionAnalysis.study_loglikelihood(s::AeolisSurveyStudy, data, θ)
@@ -145,10 +155,16 @@ function DecisionAnalysis.study_loglikelihood(s::AeolisSurveyStudy, data, θ)
     return -s.n * (Float64(data.xbar) - μ)^2 / (2.0 * s.sd^2)
 end
 
-function DecisionAnalysis.study_posterior(::AbstractRNG, ::AeolisSurveyStudy, data, prior;
-                                          draws::Integer=1000)
-    return throw(ArgumentError("AeolisSurveyStudy has no closed-form conjugate posterior; use " *
-                               "SummaryStatistics or ImportanceSampling"))
+function DecisionAnalysis.study_posterior(
+        ::AbstractRNG, ::AeolisSurveyStudy, data, prior;
+        draws::Integer = 1000
+    )
+    return throw(
+        ArgumentError(
+            "AeolisSurveyStudy has no closed-form conjugate posterior; use " *
+                "SummaryStatistics or ImportanceSampling"
+        )
+    )
 end
 
 end # module AeolisDecisionAnalysisExt

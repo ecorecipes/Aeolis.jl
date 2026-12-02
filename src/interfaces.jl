@@ -2,12 +2,12 @@
 
 function _update_aeolis_problem(prob::AeolisProblem, nt::NamedTuple)
     base_p = (hasproperty(nt, :p) && nt.p isa AeolisParameters) ? nt.p : prob.p
-    param_kw = Dict{Symbol,Any}()
-    trait_kw = Dict{Symbol,Any}()
+    param_kw = Dict{Symbol, Any}()
+    trait_kw = Dict{Symbol, Any}()
 
     for (k, v) in pairs(nt)
         if k === :p || k === :tspan || k === :u0 || k === :traits || k === :marram_traits ||
-           k === :wind_speed || k === :wind_scale
+                k === :wind_speed || k === :wind_scale
             continue
         elseif k === :callback
             v isa AbstractString && (param_kw[k] = v)
@@ -86,7 +86,7 @@ function _update_aeolis_problem(prob::AeolisProblem, nt::NamedTuple)
         prob.callback
     end
 
-    return AeolisProblem(p_new; tspan=tspan_new, u0=u0_new, callback=cb_new, traits=tr_new)
+    return AeolisProblem(p_new; tspan = tspan_new, u0 = u0_new, callback = cb_new, traits = tr_new)
 end
 
 # ─── Coastal action helpers ───────────────────────────────────────────────────
@@ -172,7 +172,7 @@ function _apply_coastal(prob::AeolisProblem, act::BeachNourishment)
         else
             bed_new[m2d] .+= act.thickness
         end
-        return ManagedAeolisProblem(remake(prob; bed_file=bed_new), cost)
+        return ManagedAeolisProblem(remake(prob; bed_file = bed_new), cost)
     else
         t_event = act.time
         delta = zeros(Float64, sz2d)
@@ -180,15 +180,15 @@ function _apply_coastal(prob::AeolisProblem, act::BeachNourishment)
         init_fn = (cb, u, t, integ) -> (add_tstop!(integ, t_event); nothing)
         cond_fn = function (u, t, integ)
             t_prev = t - integ.dt * integ.model.p.accfac
-            return isapprox(t, t_event; atol=1e-6) ||
-                   (t > t_event && t_prev < t_event - 1e-6)
+            return isapprox(t, t_event; atol = 1.0e-6) ||
+                (t > t_event && t_prev < t_event - 1.0e-6)
         end
         aff_fn = function (integ)
             integ[:zb] = integ[:zb] .+ delta
             return nothing
         end
-        cb = DiscreteCallback(cond_fn, aff_fn; initialize=init_fn)
-        prob_new = remake(prob; callback=_combine_callbacks(prob.callback, cb))
+        cb = DiscreteCallback(cond_fn, aff_fn; initialize = init_fn)
+        prob_new = remake(prob; callback = _combine_callbacks(prob.callback, cb))
         return ManagedAeolisProblem(prob_new, cost)
     end
 end
@@ -227,7 +227,7 @@ function _apply_coastal(prob::AeolisProblem, act::SandFenceAction)
     end
     n_fenced = count(>(0.0), fence)
     cost = act.fixed_cost + act.unit_cost * Float64(n_fenced)
-    prob_new = remake(prob; process_fences=true, fence_file=fence)
+    prob_new = remake(prob; process_fences = true, fence_file = fence)
     return ManagedAeolisProblem(prob_new, cost)
 end
 
@@ -250,10 +250,10 @@ function _apply_coastal(prob::AeolisProblem, act::VegetationPlanting)
     end
     planted_area = sum(m2d[k] ? area_2d[k] : 0.0 for k in eachindex(m2d))
     cost = act.fixed_cost + act.unit_cost * planted_area
-    kw = Dict{Symbol,Any}(:process_vegetation => true, :veg_file => veg)
+    kw = Dict{Symbol, Any}(:process_vegetation => true, :veg_file => veg)
     act.veg_model === nothing || (kw[:veg_model] = act.veg_model)
     tr_new = act.traits === nothing ? prob.traits : act.traits
-    prob_new = remake(prob; traits=tr_new, kw...)
+    prob_new = remake(prob; traits = tr_new, kw...)
     return ManagedAeolisProblem(prob_new, cost)
 end
 
@@ -272,16 +272,18 @@ function EcologicalInterfaces.with_parameters(prob::AeolisProblem, θ::NamedTupl
 end
 
 function EcologicalInterfaces.with_parameters(prob::AeolisProblem, p::AeolisParameters)
-    return remake(prob; p=p)
+    return remake(prob; p = p)
 end
 
 function EcologicalInterfaces.with_parameters(prob::AeolisProblem, tr::MarramTraits)
-    return remake(prob; traits=tr)
+    return remake(prob; traits = tr)
 end
 
 function EcologicalInterfaces.with_parameters(mp::ManagedAeolisProblem, θ)
-    return ManagedAeolisProblem(EcologicalInterfaces.with_parameters(mp.prob, θ),
-                                mp.management_cost)
+    return ManagedAeolisProblem(
+        EcologicalInterfaces.with_parameters(mp.prob, θ),
+        mp.management_cost
+    )
 end
 
 # ─── apply_action ─────────────────────────────────────────────────────────────
@@ -289,19 +291,25 @@ end
 EcologicalInterfaces.apply_action(prob::AeolisProblem, ::Nothing) = prob
 EcologicalInterfaces.apply_action(prob::AeolisProblem, ::NoIntervention) = prob
 
-function EcologicalInterfaces.apply_action(prob::AeolisProblem,
-                                           action::AbstractCoastalAction)
+function EcologicalInterfaces.apply_action(
+        prob::AeolisProblem,
+        action::AbstractCoastalAction
+    )
     return _apply_coastal(prob, action)
 end
 
-function EcologicalInterfaces.apply_action(prob::AeolisProblem,
-                                           cb::Union{SciMLBase.DiscreteCallback,
-                                                     SciMLBase.CallbackSet})
-    return remake(prob; callback=_combine_callbacks(prob.callback, cb))
+function EcologicalInterfaces.apply_action(
+        prob::AeolisProblem,
+        cb::Union{
+            SciMLBase.DiscreteCallback,
+            SciMLBase.CallbackSet,
+        }
+    )
+    return remake(prob; callback = _combine_callbacks(prob.callback, cb))
 end
 
 function EcologicalInterfaces.apply_action(prob::AeolisProblem, tr::MarramTraits)
-    return remake(prob; traits=tr)
+    return remake(prob; traits = tr)
 end
 
 function EcologicalInterfaces.apply_action(prob::AeolisProblem, action::NamedTuple)
@@ -320,8 +328,10 @@ end
 EcologicalInterfaces.apply_action(mp::ManagedAeolisProblem, ::Nothing) = mp
 EcologicalInterfaces.apply_action(mp::ManagedAeolisProblem, ::NoIntervention) = mp
 
-function EcologicalInterfaces.apply_action(mp::ManagedAeolisProblem,
-                                           action::AbstractCoastalAction)
+function EcologicalInterfaces.apply_action(
+        mp::ManagedAeolisProblem,
+        action::AbstractCoastalAction
+    )
     mp2 = _apply_coastal(mp.prob, action)
     return ManagedAeolisProblem(mp2.prob, mp.management_cost + mp2.management_cost)
 end
@@ -335,17 +345,21 @@ end
 
 # ─── simulate ─────────────────────────────────────────────────────────────────
 
-function EcologicalInterfaces.simulate(prob::AeolisProblem;
-                                       rng::Random.AbstractRNG=Random.Xoshiro(0),
-                                       alg::AbstractAeolisAlgorithm=default_algorithm(prob.p),
-                                       kwargs...)
+function EcologicalInterfaces.simulate(
+        prob::AeolisProblem;
+        rng::Random.AbstractRNG = Random.Xoshiro(0),
+        alg::AbstractAeolisAlgorithm = default_algorithm(prob.p),
+        kwargs...
+    )
     return solve(prob, alg; rng, kwargs...)
 end
 
-function EcologicalInterfaces.simulate(mp::ManagedAeolisProblem;
-                                       rng::Random.AbstractRNG=Random.Xoshiro(0),
-                                       alg::AbstractAeolisAlgorithm=default_algorithm(mp.prob.p),
-                                       kwargs...)
+function EcologicalInterfaces.simulate(
+        mp::ManagedAeolisProblem;
+        rng::Random.AbstractRNG = Random.Xoshiro(0),
+        alg::AbstractAeolisAlgorithm = default_algorithm(mp.prob.p),
+        kwargs...
+    )
     return solve(mp.prob, alg; rng, kwargs...)
 end
 
@@ -377,12 +391,14 @@ function EcologicalInterfaces.outcome(sol::AeolisSolution)
         vegetated_area += Float64(rhoveg[i]) * a
     end
 
-    return (; mean_bed_elevation=Float64(mean(zb)),
-            max_bed_elevation=Float64(maximum(zb)), dune_volume, net_volume_change,
-            erosion_volume, accretion_volume,
-            mean_vegetation_cover=Float64(mean(rhoveg)),
-            mean_vegetation_height=Float64(mean(hveg)), vegetated_area,
-            management_cost=0.0)
+    return (;
+        mean_bed_elevation = Float64(mean(zb)),
+        max_bed_elevation = Float64(maximum(zb)), dune_volume, net_volume_change,
+        erosion_volume, accretion_volume,
+        mean_vegetation_cover = Float64(mean(rhoveg)),
+        mean_vegetation_height = Float64(mean(hveg)), vegetated_area,
+        management_cost = 0.0,
+    )
 end
 
 function EcologicalInterfaces.outcome(::AeolisProblem, sol::AeolisSolution)
@@ -391,5 +407,5 @@ end
 
 function EcologicalInterfaces.outcome(mp::ManagedAeolisProblem, sol::AeolisSolution)
     base = EcologicalInterfaces.outcome(sol)
-    return merge(base, (; management_cost=mp.management_cost))
+    return merge(base, (; management_cost = mp.management_cost))
 end

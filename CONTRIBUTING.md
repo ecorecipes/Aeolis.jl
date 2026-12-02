@@ -13,7 +13,7 @@ julia --project -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
 ## Style
 
 - Julia ≥ 1.12. Every dependency, including stdlibs and test-only extras, has a `[compat]` entry.
-- Format with JuliaFormatter using the repository `.JuliaFormatter.toml` (`style = "yas"`).
+- Format with [Runic.jl](https://github.com/fredrikekre/Runic.jl).
 - `snake_case` for functions and variables, `CamelCase` for types, a leading underscore for internal helpers;
   functions that change their arguments end in `!`.
 - Public functions have docstrings with a signature line and a one-sentence summary.

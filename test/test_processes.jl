@@ -10,10 +10,12 @@
     @test Aeolis.stockdon_runup(0.0, 8.0, 0.1) == (0.0, 0.0, 0.0)
     # a flat transect under a steady wind
     x = collect(0.0:1.0:50.0)
-    p = AeolisParameters(; xgrid_file=x, bed_file=fill(1.0, length(x)),
-                         wind_file=[0.0 10.0 270.0; 7200.0 10.0 270.0], dt=600.0,
-                         tstop=1800.0, method_transport=:bagnold,
-                         method_grainspeed=:windspeed)
+    p = AeolisParameters(;
+        xgrid_file = x, bed_file = fill(1.0, length(x)),
+        wind_file = [0.0 10.0 270.0; 7200.0 10.0 270.0], dt = 600.0,
+        tstop = 1800.0, method_transport = :bagnold,
+        method_grainspeed = :windspeed
+    )
     model, s = Aeolis.setup_model(p)
     @test size(s.zb) == (51, 3)
     @test s.ds[1] == 1.0 && s.dn[1] == 1.0
@@ -34,8 +36,8 @@ end
 
 @testset "spectral shear with a spatially varying z0" begin
     @test Aeolis._effective_z0(0.001) === 0.001
-    @test Aeolis._effective_z0(fill(2e-5, 3, 4)) === 2e-5
-    @test Aeolis._effective_z0([1e-5 NaN; 1e-3 0.0]) ≈ 1e-4
+    @test Aeolis._effective_z0(fill(2.0e-5, 3, 4)) === 2.0e-5
+    @test Aeolis._effective_z0([1.0e-5 NaN; 1.0e-3 0.0]) ≈ 1.0e-4
     @test_throws ConfigurationError Aeolis._effective_z0([0.0 NaN])
     # a hill with two fractions: the adaptive roughness is uniform at first, so the first
     # step matches the initial mean grain size (AeoLiS raises a ValueError for the grid);
@@ -45,15 +47,17 @@ end
     X = [xi for xi in x, _ in y]
     Y = [yi for _ in x, yi in y]
     Z = @. 3.0 * exp(-((X - 15)^2 / 50 + (Y - 15)^2 / 70))
-    hill(meth) = AeolisParameters(; xgrid_file=X, ygrid_file=Y, bed_file=Z,
-                                  wind_file=[0.0 13.0 255.0; 1e6 13.0 255.0], tstop=600.0,
-                                  dt=600.0, output_times=600.0, process_shear=true, L=50.0,
-                                  l=1.0, buffer_width=10.0, grain_size=[0.0002, 0.0004],
-                                  grain_dist=[0.5, 0.5], method_roughness=meth)
+    hill(meth) = AeolisParameters(;
+        xgrid_file = X, ygrid_file = Y, bed_file = Z,
+        wind_file = [0.0 13.0 255.0; 1.0e6 13.0 255.0], tstop = 600.0,
+        dt = 600.0, output_times = 600.0, process_shear = true, L = 50.0,
+        l = 1.0, buffer_width = 10.0, grain_size = [0.0002, 0.0004],
+        grain_dist = [0.5, 0.5], method_roughness = meth
+    )
     adaptive = solve(AeolisProblem(hill(:mean_grainsize_adaptive)))
     initial = solve(AeolisProblem(hill(:mean_grainsize_initial)))
     @test adaptive.retcode == ReturnCode.Success
-    @test adaptive[:zb][:, :, 1:2] ≈ initial[:zb][:, :, 1:2] rtol = 1e-10
+    @test adaptive[:zb][:, :, 1:2] ≈ initial[:zb][:, :, 1:2] rtol = 1.0e-10
     @test !(adaptive[:zb][:, :, 3] ≈ initial[:zb][:, :, 3])
     integ = init(AeolisProblem(hill(:mean_grainsize_adaptive)))
     @test integ.model.shear.z0 ≈ (0.0002 + 0.0004) / 2 / 30

@@ -10,18 +10,36 @@ PrecompileTools.@setup_workload begin
     Y = [j for i in 0.0:2.0:30.0, j in 0.0:2.0:20.0]
     Z = @. 2.0 * exp(-((X - 15)^2 + (Y - 10)^2) / 30)
     PrecompileTools.@compile_workload begin
-        solve(AeolisProblem(AeolisParameters(; xgrid_file=x, bed_file=zb, wind_file=wind,
-                                             tide_file=tide, process_tide=true,
-                                             process_avalanche=true, dt=600.0, tstop=1800.0,
-                                             output_times=600.0)))
-        solve(AeolisProblem(AeolisParameters(; xgrid_file=x, bed_file=zb, wind_file=wind,
-                                             tide_file=tide, process_tide=true,
-                                             process_vegetation=true, veg_model=:marram,
-                                             veg_file=(@. ifelse(30 <= x <= 35, 0.3, 0.0)),
-                                             dt=3600.0, tstop=7200.0, output_times=3600.0)))
-        solve(AeolisProblem(AeolisParameters(; xgrid_file=X, ygrid_file=Y, bed_file=Z,
-                                             wind_file=wind, process_shear=true,
-                                             process_avalanche=true, dt=600.0, tstop=1200.0,
-                                             output_times=600.0)))
+        solve(
+            AeolisProblem(
+                AeolisParameters(;
+                    xgrid_file = x, bed_file = zb, wind_file = wind,
+                    tide_file = tide, process_tide = true,
+                    process_avalanche = true, dt = 600.0, tstop = 1800.0,
+                    output_times = 600.0
+                )
+            )
+        )
+        solve(
+            AeolisProblem(
+                AeolisParameters(;
+                    xgrid_file = x, bed_file = zb, wind_file = wind,
+                    tide_file = tide, process_tide = true,
+                    process_vegetation = true, veg_model = :marram,
+                    veg_file = (@. ifelse(30 <= x <= 35, 0.3, 0.0)),
+                    dt = 3600.0, tstop = 7200.0, output_times = 3600.0
+                )
+            )
+        )
+        solve(
+            AeolisProblem(
+                AeolisParameters(;
+                    xgrid_file = X, ygrid_file = Y, bed_file = Z,
+                    wind_file = wind, process_shear = true,
+                    process_avalanche = true, dt = 600.0, tstop = 1200.0,
+                    output_times = 600.0
+                )
+            )
+        )
     end
 end

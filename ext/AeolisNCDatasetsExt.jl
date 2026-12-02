@@ -5,10 +5,12 @@ using NCDatasets
 using Dates
 
 # netCDF dimension names of AeoLiS output for the dimensions of the state table
-const NCDIMS = Dict(:nx => "s", :ny => "n", :nlayers => "layers",
-                    :nfractions => "fractions")
+const NCDIMS = Dict(
+    :nx => "s", :ny => "n", :nlayers => "layers",
+    :nfractions => "fractions"
+)
 
-function Aeolis.write_netcdf(file::AbstractString, sol::Aeolis.AeolisSolution)
+function _write_netcdf(file::AbstractString, sol::Aeolis.AeolisSolution)
     s = sol.u
     p = sol.prob.p
     nxp, nyp = size(s.zb)
@@ -25,20 +27,34 @@ function Aeolis.write_netcdf(file::AbstractString, sol::Aeolis.AeolisSolution)
         defDim(ds, "time", Inf)
         defDim(ds, "layers", size(s.mass, 3))
         defDim(ds, "fractions", size(s.mass, 4))
-        defVar(ds, "s", Float32.(0:(nxp - 1)), ("s",);
-               attrib=["long_name" => "s-coordinate"])
-        defVar(ds, "n", Float32.(0:(nn - 1)), ("n",);
-               attrib=["long_name" => "n-coordinate"])
-        defVar(ds, "x", Float32.(s.x[:, rows]), ("s", "n");
-               attrib=["long_name" => "x-coordinate", "units" => "m"])
-        defVar(ds, "y", Float32.(s.y[:, rows]), ("s", "n");
-               attrib=["long_name" => "y-coordinate", "units" => "m"])
+        defVar(
+            ds, "s", Float32.(0:(nxp - 1)), ("s",);
+            attrib = ["long_name" => "s-coordinate"]
+        )
+        defVar(
+            ds, "n", Float32.(0:(nn - 1)), ("n",);
+            attrib = ["long_name" => "n-coordinate"]
+        )
+        defVar(
+            ds, "x", Float32.(s.x[:, rows]), ("s", "n");
+            attrib = ["long_name" => "x-coordinate", "units" => "m"]
+        )
+        defVar(
+            ds, "y", Float32.(s.y[:, rows]), ("s", "n");
+            attrib = ["long_name" => "y-coordinate", "units" => "m"]
+        )
         defVar(ds, "layers", Float32.(0:(size(s.mass, 3) - 1)), ("layers",))
-        defVar(ds, "fractions", Float32.(p.grain_size), ("fractions",);
-               attrib=["long_name" => "sediment fractions", "units" => "m"])
-        tv = defVar(ds, "time", Float64, ("time",);
-                    attrib=["units" => "seconds since $(p.refdate)",
-                            "calendar" => "julian"])
+        defVar(
+            ds, "fractions", Float32.(p.grain_size), ("fractions",);
+            attrib = ["long_name" => "sediment fractions", "units" => "m"]
+        )
+        tv = defVar(
+            ds, "time", Float64, ("time",);
+            attrib = [
+                "units" => "seconds since $(p.refdate)",
+                "calendar" => "julian",
+            ]
+        )
         tv[1:nt] = sol.t
         for (key, a) in sol.saved
             base = Symbol(first(split(String(key), r"_(avg|sum|var|min|max)$")))
@@ -50,9 +66,13 @@ function Aeolis.write_netcdf(file::AbstractString, sol::Aeolis.AeolisSolution)
             perm = vcat(collect((nd - 1):-1:3), [1, 2, nd])
             data = Float32.(permutedims(sel, perm))
             ncd = vcat([NCDIMS[d] for d in reverse(dims[3:end])], ["s", "n", "time"])
-            defVar(ds, String(key), data, Tuple(ncd);
-                   attrib=["long_name" => String(key),
-                           "units" => info.unit == "-" ? "1" : info.unit])
+            defVar(
+                ds, String(key), data, Tuple(ncd);
+                attrib = [
+                    "long_name" => String(key),
+                    "units" => info.unit == "-" ? "1" : info.unit,
+                ]
+            )
         end
     end
     return file

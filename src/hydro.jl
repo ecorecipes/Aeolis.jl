@@ -90,8 +90,10 @@ function interpolate_hydro!(s::AeolisState, m::AeolisModel, t::Real)
             if p.process_runup
                 rm = m.masks[:runup_mask]
                 for iy in axes(s.zb, 2)
-                    eta, sigma_s, R = stockdon_runup(s.Hs[1, iy], s.Tp[1, iy],
-                                                     p.beach_slope)
+                    eta, sigma_s, R = stockdon_runup(
+                        s.Hs[1, iy], s.Tp[1, iy],
+                        p.beach_slope
+                    )
                     s.R[:, iy] .= R
                     s.eta[:, iy] .= eta
                     s.sigma_s[:, iy] .= sigma_s
@@ -175,26 +177,38 @@ function update_hydro!(s::AeolisState, m::AeolisModel, dt::Real, t::Real)
         s.gw_prev .= s.gw      # AeoLiS aliases gw_prev to gw; see the first sub-step below
         dt_gw = trunc(Int, dt / p.tfac_gw)
         bound = _check_option(:boundary_gw, p.boundary_gw, (:no_flow, :static)) ==
-                :no_flow ?
-                0 : 1
+            :no_flow ?
+            0 : 1
         for i in 0:(trunc(Int, dt / dt_gw) - 1)
             t_gw = t + i * dt_gw
             interpolate_hydro!(s, m, t_gw)
-            shl_ix = [something(findfirst(view(s.zb, :, r) .> view(s.DSWL, :, r)), 1) - 2
-                      for r in axes(s.zb, 2)]
-            runup_ix = [something(findfirst(view(s.zb, :, r) .> view(s.TWL, :, r)), 1) - 2
-                        for r in axes(s.zb, 2)]
-            f1 = _boussinesq!(s.gw, s.DSWL, s.ds, p.GW_stat, p.K_gw, p.ne_gw, p.D_gw,
-                              shl_ix,
-                              bound, s.zb, p.process_seepage_face)
+            shl_ix = [
+                something(findfirst(view(s.zb, :, r) .> view(s.DSWL, :, r)), 1) - 2
+                    for r in axes(s.zb, 2)
+            ]
+            runup_ix = [
+                something(findfirst(view(s.zb, :, r) .> view(s.TWL, :, r)), 1) - 2
+                    for r in axes(s.zb, 2)
+            ]
+            f1 = _boussinesq!(
+                s.gw, s.DSWL, s.ds, p.GW_stat, p.K_gw, p.ne_gw, p.D_gw,
+                shl_ix,
+                bound, s.zb, p.process_seepage_face
+            )
             # the first call changes gw in place, and in AeoLiS gw_prev is the same array
             i == 0 && (s.gw_prev .= s.gw)
-            f2 = _boussinesq!(s.gw .+ dt_gw / 2 .* f1, s.DSWL, s.ds, p.GW_stat, p.K_gw,
-                              p.ne_gw, p.D_gw, shl_ix, bound, s.zb, p.process_seepage_face)
-            f3 = _boussinesq!(s.gw .+ dt_gw / 2 .* f2, s.DSWL, s.ds, p.GW_stat, p.K_gw,
-                              p.ne_gw, p.D_gw, shl_ix, bound, s.zb, p.process_seepage_face)
-            f4 = _boussinesq!(s.gw .+ dt_gw .* f3, s.DSWL, s.ds, p.GW_stat, p.K_gw, p.ne_gw,
-                              p.D_gw, shl_ix, bound, s.zb, p.process_seepage_face)
+            f2 = _boussinesq!(
+                s.gw .+ dt_gw / 2 .* f1, s.DSWL, s.ds, p.GW_stat, p.K_gw,
+                p.ne_gw, p.D_gw, shl_ix, bound, s.zb, p.process_seepage_face
+            )
+            f3 = _boussinesq!(
+                s.gw .+ dt_gw / 2 .* f2, s.DSWL, s.ds, p.GW_stat, p.K_gw,
+                p.ne_gw, p.D_gw, shl_ix, bound, s.zb, p.process_seepage_face
+            )
+            f4 = _boussinesq!(
+                s.gw .+ dt_gw .* f3, s.DSWL, s.ds, p.GW_stat, p.K_gw, p.ne_gw,
+                p.D_gw, shl_ix, bound, s.zb, p.process_seepage_face
+            )
             s.gw .= s.gw .+ dt_gw / 6 .* (f1 .+ 2 .* f2 .+ 2 .* f3 .+ f4)
             if p.process_wave
                 fx = zeros(size(s.gw))
@@ -210,8 +224,10 @@ function update_hydro!(s::AeolisState, m::AeolisModel, dt::Real, t::Real)
     end
     wet = nothing
     if p.process_moist
-        meth = _check_option(:method_moist_process, p.method_moist_process,
-                             (:infiltration, :surf_moisture))
+        meth = _check_option(
+            :method_moist_process, p.method_moist_process,
+            (:infiltration, :surf_moisture)
+        )
         F1 = -log(0.5) / p.Tdry
         if meth == :infiltration
             wet = (s.TWL .- s.zb) .> p.eps
@@ -255,36 +271,58 @@ function _surf_moisture!(s, m, dt, t, F1)
     vg(res, sat, alfa, n, mm, hh) = res + (sat - res) / (1 + abs(alfa * hh)^n)^mm
     if p.process_scanning
         if t == 0
-            s.moist_swr .= vg.(p.resw_moist, p.satw_moist, p.alfaw_moist, p.nw_moist,
-                               p.mw_moist, h)
+            s.moist_swr .= vg.(
+                p.resw_moist, p.satw_moist, p.alfaw_moist, p.nw_moist,
+                p.mw_moist, h
+            )
             s.h_delta .= max.(0.0, (s.zb .- s.gw) .* 100)
         else
             _hdelta!(s, p)
-            s.w_h .= vg.(p.resw_moist, p.satw_moist, p.alfaw_moist, p.nw_moist, p.mw_moist,
-                         h)
-            s.w_hdelta .= vg.(p.resw_moist, p.satw_moist, p.alfaw_moist, p.nw_moist,
-                              p.mw_moist, s.h_delta)
-            s.d_h .= vg.(p.resd_moist, p.satd_moist, p.alfad_moist, p.nd_moist, p.md_moist,
-                         h)
-            s.d_hdelta .= vg.(p.resd_moist, p.satd_moist, p.alfad_moist, p.nd_moist,
-                              p.md_moist, s.h_delta)
-            @. s.scan_w_moist = max(min(s.w_h +
-                                        (p.satw_moist - s.w_h) /
-                                        max(p.satw_moist - s.w_hdelta, 0.0001) *
-                                        (s.d_hdelta - s.w_hdelta), s.d_h), s.w_h)
-            @. s.scan_d_moist = max(min(s.w_h +
-                                        (s.w_hdelta - s.w_h) /
-                                        max(p.satd_moist - s.w_h, 0.0001) *
-                                        (s.d_h - s.w_h), s.d_h), s.w_h)
+            s.w_h .= vg.(
+                p.resw_moist, p.satw_moist, p.alfaw_moist, p.nw_moist, p.mw_moist,
+                h
+            )
+            s.w_hdelta .= vg.(
+                p.resw_moist, p.satw_moist, p.alfaw_moist, p.nw_moist,
+                p.mw_moist, s.h_delta
+            )
+            s.d_h .= vg.(
+                p.resd_moist, p.satd_moist, p.alfad_moist, p.nd_moist, p.md_moist,
+                h
+            )
+            s.d_hdelta .= vg.(
+                p.resd_moist, p.satd_moist, p.alfad_moist, p.nd_moist,
+                p.md_moist, s.h_delta
+            )
+            @. s.scan_w_moist = max(
+                min(
+                    s.w_h +
+                        (p.satw_moist - s.w_h) /
+                        max(p.satw_moist - s.w_hdelta, 0.0001) *
+                        (s.d_hdelta - s.w_hdelta), s.d_h
+                ), s.w_h
+            )
+            @. s.scan_d_moist = max(
+                min(
+                    s.w_h +
+                        (s.w_hdelta - s.w_h) /
+                        max(p.satd_moist - s.w_h, 0.0001) *
+                        (s.d_h - s.w_h), s.d_h
+                ), s.w_h
+            )
             _swr_curve!(s)
         end
     else
         for k in eachindex(h)
             s.moist_swr[k] = s.wetting[k] > 0 ?
-                             vg(p.resw_moist, p.satw_moist, p.alfaw_moist, p.nw_moist,
-                                p.mw_moist, h[k]) :
-                             vg(p.resd_moist, p.satd_moist, p.alfad_moist, p.nd_moist,
-                                p.md_moist, h[k])
+                vg(
+                    p.resw_moist, p.satw_moist, p.alfaw_moist, p.nw_moist,
+                    p.mw_moist, h[k]
+                ) :
+                vg(
+                    p.resd_moist, p.satd_moist, p.alfad_moist, p.nd_moist,
+                    p.md_moist, h[k]
+                )
         end
     end
     s.moist .= min.(max.(s.moist, s.moist_swr), p.satd_moist)
@@ -299,7 +337,7 @@ function _evaporation(s, p, met)
     gamma = (p.cpair * met[:P]) / (0.622 * l)
     u2 = 0.174 / log10(p.z / 2.0) .* s.uw
     return @. (mslope * met[:Q] + 6.43 * gamma * delta * (1.0 + 0.86 * u2)) /
-              (l * (mslope + gamma))
+        (l * (mslope + gamma))
 end
 
 # AeoLiS `Boussinesq`: the rate of change of the groundwater level landward of the shoreline.
@@ -343,13 +381,19 @@ function _boussinesq!(GW, DSWL, ds, GW_stat, K, ne, D, shl_ix, bound, zb, seepag
         sh = shl_ix[r]
         sh < n - 3 || continue
         c0 = pyrange(n, sh, -2)
-        @views a[c0, r] .= (GW[pyrange(n, sh + 1, -1), r] .- 2 .* GW[c0, r] .+
-                            GW[pyrange(n, sh - 1, -3), r]) ./ ds[c0, r] .^ 2
-        @views b[c0, r] .= (GW[c0, r] .* (GW[pyrange(n, sh + 1, -1), r] .+
-                                          GW[pyrange(n, sh - 1, -3), r])) ./ ds[c0, r]
+        @views a[c0, r] .= (
+            GW[pyrange(n, sh + 1, -1), r] .- 2 .* GW[c0, r] .+
+                GW[pyrange(n, sh - 1, -3), r]
+        ) ./ ds[c0, r] .^ 2
+        @views b[c0, r] .= (
+            GW[c0, r] .* (
+                GW[pyrange(n, sh + 1, -1), r] .+
+                    GW[pyrange(n, sh - 1, -3), r]
+            )
+        ) ./ ds[c0, r]
         c1 = pyrange(n, sh + 1, -3)
         @views c[c1, r] .= (b[pyrange(n, sh + 2, -2), r] .- b[pyrange(n, sh, -4), r]) ./
-                           ds[c1, r]
+            ds[c1, r]
         @views dGW[c1, r] .= K / ne .* (D .* a[c1, r] .+ c[c1, r])
     end
     return dGW
@@ -383,13 +427,23 @@ function _hdelta!(s, p)
             s.h_delta[k] = max(0.0, (s.zb[k] - gw) * 100)
         end
         if scan_w && wetting && gw < gwp
-            w_int = min((s.scan_w_moist[k] - s.w_h[k]) * (p.satd_moist - s.w_h[k]) /
-                        (s.d_h[k] - s.w_h[k]) + s.w_h[k], p.satw_moist)
-            s.h_delta[k] = max(1 / p.alfaw_moist *
-                               (((p.satw_moist - p.resw_moist) /
-                                 max(w_int - p.resw_moist, 0.00001))^(1 / p.mw_moist) - 1)^(1 /
-                                                                                            p.nw_moist),
-                               0.0)
+            w_int = min(
+                (s.scan_w_moist[k] - s.w_h[k]) * (p.satd_moist - s.w_h[k]) /
+                    (s.d_h[k] - s.w_h[k]) + s.w_h[k], p.satw_moist
+            )
+            s.h_delta[k] = max(
+                1 / p.alfaw_moist *
+                    (
+                    (
+                        (p.satw_moist - p.resw_moist) /
+                            max(w_int - p.resw_moist, 0.00001)
+                    )^(1 / p.mw_moist) - 1
+                )^(
+                    1 /
+                        p.nw_moist
+                ),
+                0.0
+            )
         end
         if scan_d && !wetting && gw > gwp
             hit = 0.0
@@ -397,11 +451,11 @@ function _hdelta!(s, p)
             while F > 0.01
                 hit += 0.01
                 wd = p.resw_moist +
-                     (p.satw_moist - p.resw_moist) /
-                     (1 + abs(p.alfaw_moist * hit)^p.nw_moist)^p.mw_moist
+                    (p.satw_moist - p.resw_moist) /
+                    (1 + abs(p.alfaw_moist * hit)^p.nw_moist)^p.mw_moist
                 dd = p.resd_moist +
-                     (p.satd_moist - p.resd_moist) /
-                     (1 + abs(p.alfad_moist * hit)^p.nd_moist)^p.md_moist
+                    (p.satd_moist - p.resd_moist) /
+                    (1 + abs(p.alfad_moist * hit)^p.nd_moist)^p.md_moist
                 F = s.w_h[k] +
                     (p.satw_moist - s.w_h[k]) / max(p.satw_moist - wd, 0.0001) *
                     (dd - wd) - s.scan_d_moist[k]

@@ -9,7 +9,7 @@ forcing series, masks, caches for shear computations, the random number generato
 counters. Built by [`AeolisProblem`](@ref)'s integrator; users normally reach it as
 `integ.model`.
 """
-mutable struct AeolisModel{T<:AbstractFloat,R<:Random.AbstractRNG}
+mutable struct AeolisModel{T <: AbstractFloat, R <: Random.AbstractRNG}
     p::AeolisParameters
     nx::Int
     ny::Int
@@ -22,7 +22,7 @@ mutable struct AeolisModel{T<:AbstractFloat,R<:Random.AbstractRNG}
     ne::Matrix{T}
     grain_size::Vector{T}
     grain_dist::Matrix{T}        # one row per layer, or a single row
-    wind::Union{Nothing,Matrix{T}}
+    wind::Union{Nothing, Matrix{T}}
     wind_speed::Any
     wind_sin::Any
     wind_cos::Any
@@ -30,23 +30,23 @@ mutable struct AeolisModel{T<:AbstractFloat,R<:Random.AbstractRNG}
     wave_height::Any
     wave_period::Any
     meteo::Any
-    masks::Dict{Symbol,Any}
-    supply::Union{Nothing,Matrix{T}}
-    bedcomp::Union{Nothing,Array{T,4}}
+    masks::Dict{Symbol, Any}
+    supply::Union{Nothing, Matrix{T}}
+    bedcomp::Union{Nothing, Array{T, 4}}
     shear::Any                   # WindShear or RotationGrid for 2-D shear
     okin::Any
-    meteo_values::Dict{Symbol,Float64}
+    meteo_values::Dict{Symbol, Float64}
     z0_init::Any
     dt_opt::Float64
     dt_prev::Float64
     time::Float64
     rng::R
-    counters::Dict{Symbol,Int}
+    counters::Dict{Symbol, Int}
     prev::AeolisState{T}          # the state at the start of the step (AeoLiS `l`)
     veg::Any                      # marram grass traits and water forcing, or nothing
 end
 
-function _count!(m::AeolisModel, name::Symbol, n::Int=1)
+function _count!(m::AeolisModel, name::Symbol, n::Int = 1)
     return (m.counters[name] = get(m.counters, name, 0) + n)
 end
 
@@ -69,21 +69,27 @@ function _as_grid(::Type{T}, a, nxp::Int, nyp::Int, name::Symbol) where {T}
     end
 end
 
+function _check_matrix_input(name::Symbol, a::InputArray, ncol::Int)
+    a === nothing && return nothing
+    (ndims(a) == 2 && size(a, 2) >= ncol) ||
+        throw(ConfigurationError("$name must be a matrix with at least $ncol columns, got size $(size(a))"))
+    return nothing
+end
+
 function _check_inputs(p::AeolisParameters)
-    p.xgrid_file === nothing && throw(ConfigurationError("no grid: xgrid_file is not set"))
+    xg = p.xgrid_file
+    xg === nothing && throw(ConfigurationError("no grid: xgrid_file is not set"))
     p.bed_file === nothing && throw(ConfigurationError("no bed: bed_file is not set"))
-    if p.ygrid_file === nothing && ndims(p.xgrid_file) == 1
+    if p.ygrid_file === nothing && ndims(xg) == 1
         # AeoLiS requires a y-grid for transects too; a transect at y = 0 is the natural default.
     elseif p.ygrid_file === nothing
         throw(ConfigurationError("a two-dimensional grid needs ygrid_file"))
     end
-    checks = [(:wind_file, 3), (:tide_file, 2), (:meteo_file, 6)]
-    (p.process_wave || p.process_dune_erosion) && push!(checks, (:wave_file, 3))
-    for (name, ncol) in checks
-        a = getfield(p, name)
-        a === nothing && continue
-        (ndims(a) == 2 && size(a, 2) >= ncol) ||
-            throw(ConfigurationError("$name must be a matrix with at least $ncol columns, got size $(size(a))"))
+    _check_matrix_input(:wind_file, p.wind_file, 3)
+    _check_matrix_input(:tide_file, p.tide_file, 2)
+    _check_matrix_input(:meteo_file, p.meteo_file, 6)
+    if p.process_wave || p.process_dune_erosion
+        _check_matrix_input(:wave_file, p.wave_file, 3)
     end
     if p.solver in (:steadystate, :steadystatepieter) && length(p.grain_size) > 1
         throw(ConfigurationError("the steadystate solver is not compatible with multiple sediment fractions; use a single fraction or the trunk or pieter solver"))
@@ -91,34 +97,58 @@ function _check_inputs(p::AeolisParameters)
     _check_option(:scheme, p.scheme, (:euler_forward, :euler_backward, :crank_nicolson))
     _check_option(:solver, p.solver, (:trunk, :pieter, :steadystate, :steadystatepieter))
     _check_option(:wind_convention, p.wind_convention, (:nautical, :cartesian))
-    _check_option(:method_grainspeed, p.method_grainspeed,
-                  (:windspeed, :duran, :duran_full, :constant))
-    _check_option(:method_transport, p.method_transport,
-                  (:bagnold, :bagnold_gs, :kawamura, :lettau, :dk, :sauermann,
-                   :vanrijn_strypsteen))
-    _check_option(:method_roughness, p.method_roughness,
-                  (:constant, :constant_nikuradse, :mean_grainsize_initial,
-                   :mean_grainsize_adaptive, :median_grainsize_adaptive,
-                   :vanrijn_strypsteen))
+    _check_option(
+        :method_grainspeed, p.method_grainspeed,
+        (:windspeed, :duran, :duran_full, :constant)
+    )
+    _check_option(
+        :method_transport, p.method_transport,
+        (
+            :bagnold, :bagnold_gs, :kawamura, :lettau, :dk, :sauermann,
+            :vanrijn_strypsteen,
+        )
+    )
+    _check_option(
+        :method_roughness, p.method_roughness,
+        (
+            :constant, :constant_nikuradse, :mean_grainsize_initial,
+            :mean_grainsize_adaptive, :median_grainsize_adaptive,
+            :vanrijn_strypsteen,
+        )
+    )
     _check_option(:method_shear, p.method_shear, (:fft, :quasi2d, :duna2d))
     _check_option(:vegshear_type, p.vegshear_type, (:raupach, :okin))
     _check_option(:veg_model, p.veg_model, (:legacy, :marram))
     p.veg_interval > 0 ||
         throw(ConfigurationError("veg_interval must be positive, got $(p.veg_interval)"))
-    p.veg_water_file === nothing ||
-        (ndims(p.veg_water_file) == 2 &&
-         size(p.veg_water_file, 2) >= 3) ||
+    vw = p.veg_water_file
+    vw === nothing ||
+        (ndims(vw) == 2 && size(vw, 2) >= 3) ||
         throw(ConfigurationError("veg_water_file must be a matrix with columns time, rainfall and potential evapotranspiration"))
-    _check_option(:boundary_offshore, p.boundary_offshore,
-                  (:flux, :noflux, :constant, :uniform, :gradient, :circular, :re_circular))
-    _check_option(:boundary_onshore, p.boundary_onshore,
-                  (:flux, :noflux, :constant, :uniform, :gradient, :circular))
-    _check_option(:boundary_lateral, p.boundary_lateral,
-                  (:circular, :constant, :uniform, :gradient, :flux, :re_circular))
-    p.th_drylayer && throw(UnsupportedOptionError(:th_drylayer, true,
-                                                  "the dry-layer threshold is not implemented in AeoLiS"))
-    p.th_humidity && throw(UnsupportedOptionError(:th_humidity, true,
-                                                  "the humidity threshold is not implemented in AeoLiS"))
+    _check_option(
+        :boundary_offshore, p.boundary_offshore,
+        (:flux, :noflux, :constant, :uniform, :gradient, :circular, :re_circular)
+    )
+    _check_option(
+        :boundary_onshore, p.boundary_onshore,
+        (:flux, :noflux, :constant, :uniform, :gradient, :circular)
+    )
+    _check_option(
+        :boundary_lateral, p.boundary_lateral,
+        (:circular, :constant, :uniform, :gradient, :flux, :re_circular)
+    )
+    p.th_drylayer && throw(
+        UnsupportedOptionError(
+            :th_drylayer, true,
+            "the dry-layer threshold is not implemented in AeoLiS"
+        )
+    )
+    p.th_humidity && throw(
+        UnsupportedOptionError(
+            :th_humidity, true,
+            "the humidity threshold is not implemented in AeoLiS"
+        )
+    )
     return nothing
 end
 
@@ -133,26 +163,33 @@ The model and its initial state for the parameters `p`: the grid (a transect bec
 quasi-2-D grid of three identical rows, as in AeoLiS), grid spacing and orientation, bed
 composition, wind, vegetation and fences. Returns `(model, state)`.
 """
-function setup_model(p::AeolisParameters; T::Type{<:AbstractFloat}=Float64,
-                     rng::Random.AbstractRNG=Random.Xoshiro(0), traits=nothing)
+function setup_model(
+        p::AeolisParameters; T::Type{<:AbstractFloat} = Float64,
+        rng::Random.AbstractRNG = Random.Xoshiro(0), traits = nothing
+    )
     _check_inputs(p)
     xg = p.xgrid_file
+    xg === nothing && throw(ConfigurationError("no grid: xgrid_file is not set"))
+    bf = p.bed_file
+    bf === nothing && throw(ConfigurationError("no bed: bed_file is not set"))
+    yg = p.ygrid_file
     if ndims(xg) == 1
         # quasi 2-D: three identical rows, y shifted by the x-spacing (AeoLiS `initialize`)
         qnr = 3
         nxp = length(xg)
         xgrid = repeat(T.(xg), 1, qnr)
         dy = xgrid[3, 2] - xgrid[2, 2]
-        y0 = p.ygrid_file === nothing ? zeros(T, nxp) : T.(vec(p.ygrid_file))
+        y0 = yg === nothing ? zeros(T, nxp) : T.(vec(yg))
         ygrid = hcat((y0 .+ i * dy for i in 0:(qnr - 1))...)
-        length(p.bed_file) == nxp ||
-            throw(ConfigurationError("bed_file has $(length(p.bed_file)) values; the grid has $nxp points"))
-        bed = repeat(T.(vec(p.bed_file)), 1, qnr)
+        length(bf) == nxp ||
+            throw(ConfigurationError("bed_file has $(length(bf)) values; the grid has $nxp points"))
+        bed = repeat(T.(vec(bf)), 1, qnr)
     else
+        yg === nothing && throw(ConfigurationError("a two-dimensional grid needs ygrid_file"))
         nxp = size(xg, 1)
         xgrid = T.(xg)
-        ygrid = T.(p.ygrid_file)
-        bed = _as_grid(T, p.bed_file, nxp, size(xg, 2), :bed_file)
+        ygrid = T.(yg)
+        bed = _as_grid(T, bf, nxp, size(xg, 2), :bed_file)
     end
     nyp = size(xgrid, 2)
     nx, ny = nxp - 1, nyp - 1
@@ -160,26 +197,33 @@ function setup_model(p::AeolisParameters; T::Type{<:AbstractFloat}=Float64,
     nf = length(p.grain_size)
     ne = _as_grid(T, p.ne_file, nxp, nyp, :ne_file)
     s = AeolisState{T}(nx, ny, nl, nf)
-    masks = Dict{Symbol,Any}()
-    for name in
-        (:wave_mask, :tide_mask, :runup_mask, :threshold_mask, :gw_mask, :vver_mask)
-        v = getfield(p, name)
+    masks = Dict{Symbol, Any}()
+    for (name, v) in (
+            (:wave_mask, p.wave_mask),
+            (:tide_mask, p.tide_mask),
+            (:runup_mask, p.runup_mask),
+            (:threshold_mask, p.threshold_mask),
+            (:gw_mask, p.gw_mask),
+            (:vver_mask, p.vver_mask),
+        )
         masks[name] = v === nothing ? 1.0 :
-                      (ndims(v) == 1 ? repeat(vec(v), 1, nyp) : reshape(v, nxp, nyp))
+            (ndims(v) == 1 ? repeat(vec(v), 1, nyp) : reshape(v, nxp, nyp))
     end
     supply = p.supply_file === nothing ? nothing :
-             _as_grid(T, p.supply_file, nxp, nyp, :supply_file)
+        _as_grid(T, p.supply_file, nxp, nyp, :supply_file)
     bedcomp = p.bedcomp_file === nothing ? nothing :
-              _bedcomp_array(T, p.bedcomp_file, nxp, nyp, nl, nf)
-    model = AeolisModel{T,typeof(rng)}(p, nx, ny, nl, nf, 0.0, xgrid, ygrid, bed, ne,
-                                       T.(p.grain_size),
-                                       _grain_dist_matrix(T, p.grain_dist),
-                                       nothing, nothing, nothing, nothing, nothing, nothing,
-                                       nothing, nothing, masks, supply, bedcomp, nothing,
-                                       nothing,
-                                       Dict{Symbol,Float64}(), nothing, 0.0, 0.0, p.tstart,
-                                       rng,
-                                       Dict{Symbol,Int}(), copy(s), nothing)
+        _bedcomp_array(T, p.bedcomp_file, nxp, nyp, nl, nf)
+    model = AeolisModel{T, typeof(rng)}(
+        p, nx, ny, nl, nf, 0.0, xgrid, ygrid, bed, ne,
+        T.(p.grain_size),
+        _grain_dist_matrix(T, p.grain_dist),
+        nothing, nothing, nothing, nothing, nothing, nothing,
+        nothing, nothing, masks, supply, bedcomp, nothing,
+        nothing,
+        Dict{Symbol, Float64}(), nothing, 0.0, 0.0, p.tstart,
+        rng,
+        Dict{Symbol, Int}(), copy(s), nothing
+    )
     _setup_forcing!(model)
     initialize_grid!(s, model)
     initialize_bed!(s, model)
@@ -204,7 +248,7 @@ function _bedcomp_array(::Type{T}, a, nxp, nyp, nl, nf) where {T}
         end
     else
         length(v) == nxp * nyp * nl * nf ||
-            throw(ConfigurationError("bedcomp_file has $(length(v)) values; expected $(nxp*nyp*nl*nf)"))
+            throw(ConfigurationError("bedcomp_file has $(length(v)) values; expected $(nxp * nyp * nl * nf)"))
         r = reshape(v, nf, nl, nxp, nyp)
         out .= permutedims(r, (3, 4, 2, 1))
     end
@@ -213,8 +257,9 @@ end
 
 function _setup_forcing!(m::AeolisModel{T}) where {T}
     p = m.p
-    if p.wind_file !== nothing
-        w = T.(p.wind_file)
+    wf = p.wind_file
+    if wf !== nothing
+        w = T.(wf)
         if p.wind_convention == :nautical
             w[w[:, 3] .== 0, 3] .= 0.01
         else
@@ -227,16 +272,21 @@ function _setup_forcing!(m::AeolisModel{T}) where {T}
         m.wind_sin = CircularStepSeries(w[:, 1], sin.(d))
         m.wind_cos = CircularStepSeries(w[:, 1], cos.(d))
     end
-    if p.tide_file !== nothing
-        m.tide = CircularSeries(p.tide_file[:, 1], p.tide_file[:, 2])
+    tf = p.tide_file
+    if tf !== nothing
+        m.tide = CircularSeries(tf[:, 1], tf[:, 2])
     end
-    if p.wave_file !== nothing && ndims(p.wave_file) == 2 && size(p.wave_file, 2) >= 3
-        m.wave_height = CircularSeries(p.wave_file[:, 1], p.wave_file[:, 2])
-        m.wave_period = CircularSeries(p.wave_file[:, 1], p.wave_file[:, 3])
+    wav = p.wave_file
+    if wav !== nothing && ndims(wav) == 2 && size(wav, 2) >= 3
+        m.wave_height = CircularSeries(wav[:, 1], wav[:, 2])
+        m.wave_period = CircularSeries(wav[:, 1], wav[:, 3])
     end
-    if p.meteo_file !== nothing
-        m.meteo = [CircularSeries(p.meteo_file[:, 1], p.meteo_file[:, k])
-                   for k in 2:size(p.meteo_file, 2)]
+    mf = p.meteo_file
+    if mf !== nothing
+        m.meteo = [
+            CircularSeries(mf[:, 1], mf[:, k])
+                for k in 2:size(mf, 2)
+        ]
     end
     return m
 end
@@ -256,7 +306,7 @@ function initialize_grid!(s::AeolisState, m::AeolisModel)
     alpha = dx == 0 ? 90.0 : rad2deg(atan(dy / dx))
     (dx <= 0 && dy <= 0) && (alpha += 180.0)
     m.alpha = alpha
-    xr, yr = rotate(s.x, s.y, alpha; origin=(mean(s.x), mean(s.y)))
+    xr, yr = rotate(s.x, s.y, alpha; origin = (mean(s.x), mean(s.y)))
     s.dn .= sqrt((yr[2, 1] - yr[1, 1])^2 + (xr[2, 1] - xr[1, 1])^2)
     s.ds .= sqrt((xr[1, 2] - xr[1, 1])^2 + (yr[1, 2] - yr[1, 1])^2)
     s.dsdn .= s.ds .* s.dn
@@ -275,9 +325,11 @@ grain velocities) by `angle` degrees, and add `angle` to the wind direction (Aeo
 `grid_rotate`).
 """
 function grid_rotate!(s::AeolisState, m::AeolisModel, angle::Real)
-    rotate!(s.x, s.y, angle; origin=(mean(s.x), mean(s.y)))
-    for (a, b) in ((:taus, :taun), (:taus0, :taun0), (:ustars, :ustarn),
-                   (:ustars0, :ustarn0), (:uws, :uwn))
+    rotate!(s.x, s.y, angle; origin = (mean(s.x), mean(s.y)))
+    for (a, b) in (
+            (:taus, :taun), (:taus0, :taun0), (:ustars, :ustarn),
+            (:ustars0, :ustarn0), (:uws, :uwn),
+        )
         rotate!(getfield(s, a), getfield(s, b), angle)
     end
     for i in 1:m.nf

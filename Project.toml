@@ -43,6 +43,7 @@ DecisionAnalysis = "0.1"
 DelimitedFiles = "1"
 EcologicalInterfaces = "0.1"
 FFTW = "1"
+JET = "0.11, 0.12, 0.13"
 LinearAlgebra = "1"
 LinearSolve = "5"
 NCDatasets = "0.14"
@@ -62,9 +63,10 @@ julia = "1.13"
 [extras]
 Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
 DecisionAnalysis = "6a9d793e-d09c-4461-8cb4-55c12d181024"
+JET = "c3a54625-cd67-489e-a8e7-0a5a0ff4e31b"
 NCDatasets = "85f8d34a-cbdd-5861-8df4-14fed0d494ab"
 NonlinearSolveFirstOrder = "5959db7a-ea39-4486-b5fe-2dd0bf03d60d"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["Aqua", "DecisionAnalysis", "NCDatasets", "NonlinearSolveFirstOrder", "Test"]
+test = ["Aqua", "DecisionAnalysis", "JET", "NCDatasets", "NonlinearSolveFirstOrder", "Test"]

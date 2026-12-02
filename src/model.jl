@@ -41,19 +41,23 @@ function _transport!(s, m, dt, scheme::Symbol, solver::Symbol, linsolve)
     alpha = scheme == :euler_forward ? 0.0 : scheme == :euler_backward ? 1.0 : 0.5
     r = if solver == :trunk
         scheme == :euler_forward ? solve_euler_forward(s, m, dt) :
-        solve_trunk(s, m, dt, alpha, 1.0, linsolve)
+            solve_trunk(s, m, dt, alpha, 1.0, linsolve)
     elseif solver == :pieter
         solve_pieter(s, m, dt, alpha, 1.0, linsolve)
     elseif solver == :steadystate
         # AeoLiS: the sweep with euler_forward and euler_backward, solve_steadystate with
         # crank_nicolson
-        scheme == :crank_nicolson ? solve_trunk(s, m, dt, 1.0, 1.0, linsolve; steady=true) :
-        solve_steady_state(s, m, dt)
+        scheme == :crank_nicolson ? solve_trunk(s, m, dt, 1.0, 1.0, linsolve; steady = true) :
+            solve_steady_state(s, m, dt)
     elseif solver == :steadystatepieter
-        solve_pieter(s, m, dt, 1.0, 1.0, linsolve; steady=true)
+        solve_pieter(s, m, dt, 1.0, 1.0, linsolve; steady = true)
     else
-        throw(UnsupportedOptionError(:solver, solver,
-                                     "use trunk, pieter, steadystate or steadystatepieter"))
+        throw(
+            UnsupportedOptionError(
+                :solver, solver,
+                "use trunk, pieter, steadystate or steadystatepieter"
+            )
+        )
     end
     return _apply_transport!(s, r)
 end
@@ -71,8 +75,10 @@ the configured step). `solver` is an AeoLiS solver name (`:trunk`, `:pieter`, `:
 `:steadystatepieter`) or a [`SciMLSteadyState`](@ref). Returns the time step used, or
 `nothing` when no update was made.
 """
-function aeolis_step!(s::AeolisState, m::AeolisModel, t::Real, dt::Real, scheme::Symbol,
-                      solver, linsolve)
+function aeolis_step!(
+        s::AeolisState, m::AeolisModel, t::Real, dt::Real, scheme::Symbol,
+        solver, linsolve
+    )
     p = m.p
     m.time = t
     copyto_state!(m.prev, s)

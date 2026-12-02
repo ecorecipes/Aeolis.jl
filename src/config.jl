@@ -3,10 +3,12 @@
 # files that are loaded as arrays.
 
 # Spatial files hold one row per grid row (y); they are transposed to the x-first layout.
-const SPATIAL_FILES = (:xgrid_file, :ygrid_file, :bed_file, :ne_file, :veg_file,
-                       :fence_file,
-                       :threshold_file, :supply_file, :bedcomp_file, :wave_mask, :tide_mask,
-                       :runup_mask, :threshold_mask, :gw_mask, :vver_mask)
+const SPATIAL_FILES = (
+    :xgrid_file, :ygrid_file, :bed_file, :ne_file, :veg_file,
+    :fence_file,
+    :threshold_file, :supply_file, :bedcomp_file, :wave_mask, :tide_mask,
+    :runup_mask, :threshold_mask, :gw_mask, :vver_mask,
+)
 const SERIES_FILES = (:wind_file, :tide_file, :wave_file, :meteo_file, :veg_water_file)
 # Files that are kept as paths rather than loaded as arrays.
 const PATH_FILES = (:veg_traits_file,)
@@ -18,12 +20,12 @@ The numbers in a text file as AeoLiS's `numpy.loadtxt` reads them: a vector for 
 or column, otherwise a matrix (transposed for spatial files, so that x is the first
 dimension). Complex numbers are allowed (masks).
 """
-function load_array(file::AbstractString; spatial::Bool=false)
+function load_array(file::AbstractString; spatial::Bool = false)
     a = try
-        DelimitedFiles.readdlm(file, Float64; comments=true, comment_char=('#'))
+        DelimitedFiles.readdlm(file, Float64; comments = true, comment_char = ('#'))
     catch err
         err isa ArgumentError || rethrow()
-        raw = DelimitedFiles.readdlm(file, String; comments=true, comment_char=('#'))
+        raw = DelimitedFiles.readdlm(file, String; comments = true, comment_char = ('#'))
         parse.(ComplexF64, replace.(raw, "j" => "im"))
     end
     (size(a, 1) == 1 || size(a, 2) == 1) && return vec(a)
@@ -47,7 +49,7 @@ The value of a configuration entry: everything after `%` is a comment; a value w
 is a list; `T`/`F` are booleans; `None` and an empty value are `nothing`; the name of an
 existing file (relative to `dir`) is loaded with [`load_array`](@ref).
 """
-function parse_value(val::AbstractString; dir::AbstractString=".", key=nothing)
+function parse_value(val::AbstractString; dir::AbstractString = ".", key = nothing)
     val = strip(first(split(val, '%')))
     isempty(val) && return nothing
     if occursin(r"\s", val)
@@ -58,7 +60,7 @@ function parse_value(val::AbstractString; dir::AbstractString=".", key=nothing)
         path = isabspath(v) ? v : joinpath(dir, v)
         key in PATH_FILES && return isfile(path) ? normpath(path) : v
         if isfile(path)
-            return load_array(path; spatial=key in SPATIAL_FILES)
+            return load_array(path; spatial = key in SPATIAL_FILES)
         end
     end
     return v
@@ -75,7 +77,7 @@ the file's directory. Keywords override entries of the file. Keys that AeoLiS ig
 function read_config(file::AbstractString; kwargs...)
     isfile(file) || throw(ConfigurationError("configuration file not found: $file"))
     dir = dirname(abspath(file))
-    vals = Dict{Symbol,Any}()
+    vals = Dict{Symbol, Any}()
     ignored = Symbol[]
     for line in eachline(file)
         (occursin('=', line) && !startswith(strip(line), "%")) || continue
@@ -87,7 +89,7 @@ function read_config(file::AbstractString; kwargs...)
             if v === nothing && !(Nothing <: T)
                 continue
             end
-            if T in (String, Union{Nothing,String}) && v isa AbstractArray
+            if T in (String, Union{Nothing, String}) && v isa AbstractArray
                 v = join(string.(v), " ")
             elseif T in (Vector{Symbol},) && v isa AbstractArray
                 v = Symbol.(string.(v))
@@ -108,7 +110,7 @@ function read_config(file::AbstractString; kwargs...)
     get(vals, :output_file, nothing) === nothing &&
         (vals[:output_file] = splitext(abspath(file))[1] * ".nc")
     get(vals, :h, nothing) === nothing && (vals[:h] = get(vals, :z, 10.0))
-    merge!(vals, Dict{Symbol,Any}(kwargs))
+    merge!(vals, Dict{Symbol, Any}(kwargs))
     return _make_parameters(vals)
 end
 
@@ -129,8 +131,10 @@ function write_config(file::AbstractString, p::AeolisParameters)
     w = maximum(length.(String.(PARAMETER_NAMES)))
     open(file, "w") do io
         println(io, "%"^70)
-        println(io, "%% ", rpad("AeoLiS model configuration (written by Aeolis.jl)", 64),
-                " %%")
+        println(
+            io, "%% ", rpad("AeoLiS model configuration (written by Aeolis.jl)", 64),
+            " %%"
+        )
         println(io, "%"^70)
         println(io)
         for name in sort(collect(PARAMETER_NAMES))
@@ -138,8 +142,10 @@ function write_config(file::AbstractString, p::AeolisParameters)
             if v isa AbstractArray && (name in SPATIAL_FILES || name in SERIES_FILES)
                 fname = replace(String(name), "_file" => "") * ".txt"
                 a = name in SPATIAL_FILES && ndims(v) == 2 ? permutedims(v) : v
-                DelimitedFiles.writedlm(joinpath(dir, fname),
-                                        ndims(a) == 1 ? permutedims(a) : a, ' ')
+                DelimitedFiles.writedlm(
+                    joinpath(dir, fname),
+                    ndims(a) == 1 ? permutedims(a) : a, ' '
+                )
                 println(io, rpad(String(name), w), " = ", fname)
             else
                 println(io, rpad(String(name), w), " = ", _format_value(v))
@@ -156,7 +162,7 @@ Run the AeoLiS model of a configuration file, like `aeolis run file`: solve with
 and solver of the file and, if NCDatasets is loaded, write the output to `outputfile` (the
 file's `output_file`). Returns the [`AeolisSolution`](@ref). Keywords go to `solve`.
 """
-function run_config(file::AbstractString; outputfile=nothing, kwargs...)
+function run_config(file::AbstractString; outputfile = nothing, kwargs...)
     p = read_config(file)
     prob = AeolisProblem(p)
     sol = solve(prob; kwargs...)
@@ -178,4 +184,9 @@ end
 Write the saved output of `sol` to a netCDF file with the variables, dimensions and
 attributes of AeoLiS output (transects as one row). Needs NCDatasets.jl to be loaded.
 """
-function write_netcdf end
+function write_netcdf(file::AbstractString, sol::AeolisSolution)
+    ext = Base.get_extension(@__MODULE__, :AeolisNCDatasetsExt)
+    ext === nothing &&
+        throw(ArgumentError("write_netcdf requires NCDatasets.jl: load it first with `using NCDatasets`"))
+    return ext._write_netcdf(file, sol)
+end

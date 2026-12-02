@@ -75,7 +75,7 @@ saturated concentration on a flat bed `Cu0`), `constant` (inflow concentration
 `circular`, `flux` and `gradient` laterally. Multiple fractions are solved independently,
 each limited by its own sediment in the top layer.
 """
-struct SciMLSteadyState{A,K} <: AbstractTransportSolver
+struct SciMLSteadyState{A, K} <: AbstractTransportSolver
     alg::A
     kwargs::K
 end
@@ -106,10 +106,14 @@ algorithm for the sparse systems.
 abstract type AbstractAeolisAlgorithm <: SciMLBase.AbstractSciMLAlgorithm end
 
 for (name, sym, doc) in
-    ((:EulerBackward, :euler_backward, "implicit Euler (AeoLiS default)"),
-     (:CrankNicolson, :crank_nicolson, "Crank-Nicolson"),
-     (:EulerForward, :euler_forward,
-      "explicit Euler, with the time step limited by the CFL number"))
+    (
+        (:EulerBackward, :euler_backward, "implicit Euler (AeoLiS default)"),
+        (:CrankNicolson, :crank_nicolson, "Crank-Nicolson"),
+        (
+            :EulerForward, :euler_forward,
+            "explicit Euler, with the time step limited by the CFL number",
+        ),
+    )
     @eval begin
         """
             $($(string(name)))(solver=Trunk(); linsolve=nothing)
@@ -117,12 +121,14 @@ for (name, sym, doc) in
         The $($doc) scheme with transport solver `solver`. `linsolve` is a LinearSolve.jl
         algorithm for the sparse systems (`nothing` lets LinearSolve choose).
         """
-        struct $name{S<:AbstractTransportSolver,L} <: AbstractAeolisAlgorithm
+        struct $name{S <: AbstractTransportSolver, L} <: AbstractAeolisAlgorithm
             solver::S
             linsolve::L
         end
-        $name(solver::AbstractTransportSolver=Trunk(); linsolve=nothing) = $name(solver,
-                                                                                 linsolve)
+        $name(solver::AbstractTransportSolver = Trunk(); linsolve = nothing) = $name(
+            solver,
+            linsolve
+        )
         _scheme_symbol(::$name) = $(QuoteNode(sym))
     end
 end
@@ -150,21 +156,23 @@ time is at most `tspan[2]`. `u0` replaces the initial state built from the param
 [`MarramTraits`](@ref) overriding `p.veg_traits_file`. A configuration file is read with
 [`read_config`](@ref).
 """
-struct AeolisProblem{U,C} <: SciMLBase.AbstractSciMLProblem
+struct AeolisProblem{U, C} <: SciMLBase.AbstractSciMLProblem
     p::AeolisParameters
-    tspan::Tuple{Float64,Float64}
+    tspan::Tuple{Float64, Float64}
     u0::U
     callback::C
-    traits::Union{Nothing,MarramTraits}
+    traits::Union{Nothing, MarramTraits}
 end
-function AeolisProblem(p::AeolisParameters, tspan::Tuple{Float64,Float64}, u0)
+function AeolisProblem(p::AeolisParameters, tspan::Tuple{Float64, Float64}, u0)
     return AeolisProblem(p, tspan, u0, nothing, nothing)
 end
-function AeolisProblem(p::AeolisParameters; tspan=(p.tstart, p.tstop), u0=nothing,
-                       callback=nothing, traits::Union{Nothing,MarramTraits}=nothing)
+function AeolisProblem(
+        p::AeolisParameters; tspan = (p.tstart, p.tstop), u0 = nothing,
+        callback = nothing, traits::Union{Nothing, MarramTraits} = nothing
+    )
     tspan = (Float64(tspan[1]), Float64(tspan[2]))
     p.tstart == tspan[1] && p.tstop == tspan[2] ||
-        (p = remake_parameters(p; tstart=tspan[1], tstop=tspan[2]))
+        (p = remake_parameters(p; tstart = tspan[1], tstop = tspan[2]))
     return AeolisProblem(p, tspan, u0, callback, traits)
 end
 AeolisProblem(file::AbstractString; kwargs...) = AeolisProblem(read_config(file); kwargs...)
@@ -175,8 +183,10 @@ AeolisProblem(file::AbstractString; kwargs...) = AeolisProblem(read_config(file)
 
 A copy of `prob` with parts replaced; other keywords replace parameters.
 """
-function SciMLBase.remake(prob::AeolisProblem; p=prob.p, tspan=prob.tspan, u0=prob.u0,
-                          callback=prob.callback, traits=prob.traits, kwargs...)
+function SciMLBase.remake(
+        prob::AeolisProblem; p = prob.p, tspan = prob.tspan, u0 = prob.u0,
+        callback = prob.callback, traits = prob.traits, kwargs...
+    )
     isempty(kwargs) || (p = remake_parameters(p; kwargs...))
     return AeolisProblem(p; tspan, u0, callback, traits)
 end
@@ -192,7 +202,7 @@ end
 const STATISTICS = (:avg, :sum, :var, :min, :max)
 
 function _parse_output_vars(vars, types)
-    out = Dict{Symbol,Vector{Union{Nothing,Symbol}}}()
+    out = Dict{Symbol, Vector{Union{Nothing, Symbol}}}()
     order = Symbol[]
     for v in vars
         sv = String(v)
@@ -203,7 +213,7 @@ function _parse_output_vars(vars, types)
             Symbol(sv), nothing
         end
         haskey(STATE_INDEX, name) || throw(ArgumentError("unknown output variable :$name"))
-        haskey(out, name) || (out[name]=Union{Nothing,Symbol}[]; push!(order, name))
+        haskey(out, name) || (out[name] = Union{Nothing, Symbol}[]; push!(order, name))
         ext in out[name] || push!(out[name], ext)
         for t in types
             t in STATISTICS ||
@@ -230,15 +240,15 @@ variable an array with time as the last dimension. `sol[:zb]` gives the bed leve
 output time, `sol[:zb, k]` at the `k`-th; statistics are named `:zb_avg`, `:zb_max` and so
 on. `sol.u` is the final state, `sol.model` the model, `sol.retcode` a SciMLBase `ReturnCode`.
 """
-struct AeolisSolution{T,M,P}
+struct AeolisSolution{T, M, P}
     t::Vector{Float64}
-    saved::Dict{Symbol,Array{T}}
+    saved::Dict{Symbol, Array{T}}
     u::AeolisState{T}
     model::M
     prob::P
     alg::AbstractAeolisAlgorithm
     retcode::SciMLBase.ReturnCode.T
-    stats::Dict{Symbol,Int}
+    stats::Dict{Symbol, Int}
 end
 
 Base.getindex(sol::AeolisSolution, name::Symbol) = sol.saved[name]
@@ -251,8 +261,10 @@ Base.haskey(sol::AeolisSolution, name::Symbol) = haskey(sol.saved, name)
 Base.length(sol::AeolisSolution) = length(sol.t)
 
 function Base.show(io::IO, ::MIME"text/plain", sol::AeolisSolution)
-    println(io, "AeolisSolution with ", length(sol.t), " output times from ", first(sol.t),
-            " to ", last(sol.t), " s, retcode ", sol.retcode)
+    println(
+        io, "AeolisSolution with ", length(sol.t), " output times from ", first(sol.t),
+        " to ", last(sol.t), " s, retcode ", sol.retcode
+    )
     return print(io, "  saved: ", join(sort!(String.(collect(keys(sol.saved)))), ", "))
 end
 function Base.show(io::IO, sol::AeolisSolution)
@@ -269,7 +281,7 @@ function transect(sol::AeolisSolution, name::Symbol)
     a = sol.saved[name]
     size(a, 2) == 3 ||
         throw(ArgumentError("the solution is not a transect (ny + 1 = $(size(a, 2)))"))
-    return dropdims(selectdim(a, 2, 2:2); dims=2)
+    return dropdims(selectdim(a, 2, 2:2); dims = 2)
 end
 
 # ----------------------------------------------------------------------------------------
@@ -282,7 +294,7 @@ The state of a running simulation, from `init(prob, alg)`: the state `u` (an
 [`AeolisState`](@ref)), the time `t`, the last step `dt`, the model with parameters
 `model.p`, and the saved output. `integ[:zb]` reads a state variable; `step!` advances it.
 """
-mutable struct AeolisIntegrator{T,M,P,A,C}
+mutable struct AeolisIntegrator{T, M, P, A, C}
     prob::P
     alg::A
     model::M
@@ -293,15 +305,15 @@ mutable struct AeolisIntegrator{T,M,P,A,C}
     callback::C
     tstops::Vector{Float64}
     saveat::Any
-    save_list::Vector{Pair{Symbol,Vector{Union{Nothing,Symbol}}}}
-    stats_acc::Dict{Symbol,_Stats}
+    save_list::Vector{Pair{Symbol, Vector{Union{Nothing, Symbol}}}}
+    stats_acc::Dict{Symbol, _Stats}
     nstat::Int
     tout::Float64
     tsaved::Vector{Float64}
-    saved::Dict{Symbol,Vector{Array{T}}}
-    fixed::Dict{Symbol,Array{T}}
-    restart_every::Union{Nothing,Float64}
-    restart_file::Union{Nothing,String}
+    saved::Dict{Symbol, Vector{Array{T}}}
+    fixed::Dict{Symbol, Array{T}}
+    restart_every::Union{Nothing, Float64}
+    restart_file::Union{Nothing, String}
     trestart::Float64
     u_modified::Bool
     terminated::Bool
@@ -355,13 +367,13 @@ function _stats_update!(integ)
     return integ
 end
 
-function _save!(integ; force::Bool=false)
+function _save!(integ; force::Bool = false)
     t = integ.t
     due = if integ.saveat isa Real
         (t - integ.tout >= integ.saveat) || t == 0
     else
         # a vector of times saves at those times and, as in SciML, at the start
-        any(x -> isapprox(x, t; atol=1e-9), integ.saveat) || isempty(integ.tsaved)
+        any(x -> isapprox(x, t; atol = 1.0e-9), integ.saveat) || isempty(integ.tsaved)
     end
     (due || force) || return integ
     push!(integ.tsaved, t)
@@ -375,9 +387,11 @@ function _save!(integ; force::Bool=false)
     end
     _stats_clear!(integ)
     integ.tout = t
-    if integ.restart_every !== nothing && integ.restart_file !== nothing &&
-       t - integ.trestart >= integ.restart_every
-        save_restart(integ, integ.restart_file)
+    restart_every = integ.restart_every
+    restart_file = integ.restart_file
+    if restart_every !== nothing && restart_file !== nothing &&
+            t - integ.trestart >= restart_every
+        save_restart(integ, restart_file)
         integ.trestart = t
     end
     return integ
@@ -413,17 +427,19 @@ statistic suffix (`:zb_avg`); `save_stats` adds statistics to every saved variab
 the requested step (`-1` for the `dt` parameter). Variables in `fixed` keep the given values
 (AeoLiS hotstart files). `restart` is a file written by [`save_restart`](@ref).
 """
-function CommonSolve.init(prob::AeolisProblem,
-                          alg::AbstractAeolisAlgorithm=default_algorithm(prob.p);
-                          saveat=prob.p.output_times, save_vars=prob.p.output_vars,
-                          save_stats=prob.p.output_types, callback=nothing,
-                          tstops=Float64[], dt::Real=-1, fixed=Dict{Symbol,Any}(),
-                          restart=nothing, restart_every=prob.p.restart,
-                          restart_file=nothing,
-                          rng::Random.AbstractRNG=Random.Xoshiro(0),
-                          T::Type{<:AbstractFloat}=Float64)
+function CommonSolve.init(
+        prob::AeolisProblem,
+        alg::AbstractAeolisAlgorithm = default_algorithm(prob.p);
+        saveat = prob.p.output_times, save_vars = prob.p.output_vars,
+        save_stats = prob.p.output_types, callback = nothing,
+        tstops = Float64[], dt::Real = -1, fixed = Dict{Symbol, Any}(),
+        restart = nothing, restart_every = prob.p.restart,
+        restart_file = nothing,
+        rng::Random.AbstractRNG = Random.Xoshiro(0),
+        T::Type{<:AbstractFloat} = Float64
+    )
     p = prob.p
-    model, s = setup_model(p; T, rng, traits=prob.traits)
+    model, s = setup_model(p; T, rng, traits = prob.traits)
     prob.u0 === nothing || copyto_state!(s, prob.u0)
     t0 = prob.tspan[1]
     if restart !== nothing
@@ -433,21 +449,25 @@ function CommonSolve.init(prob::AeolisProblem,
     tst = sort!(Float64.(collect(tstops)))
     saveat isa AbstractVector && append!(tst, Float64.(saveat))
     sort!(unique!(tst))
-    save_list = _parse_output_vars(Symbol.(collect(save_vars)),
-                                   Symbol.(collect(save_stats)))
-    fx = Dict{Symbol,Array{T}}()
+    save_list = _parse_output_vars(
+        Symbol.(collect(save_vars)),
+        Symbol.(collect(save_stats))
+    )
+    fx = Dict{Symbol, Array{T}}()
     for (k, v) in fixed
         a = getfield(s, Symbol(k))
         a .= v
         fx[Symbol(k)] = copy(a)
     end
     cb_all = _combine_callbacks(prob.callback, callback)
-    integ = AeolisIntegrator(prob, alg, model, s, t0, 0.0, Float64(dt), cb_all, tst,
-                             saveat isa AbstractVector ? Float64.(saveat) : Float64(saveat),
-                             save_list, Dict{Symbol,_Stats}(), 0, 0.0, Float64[],
-                             Dict{Symbol,Vector{Array{T}}}(), fx,
-                             restart_every === nothing ? nothing : Float64(restart_every),
-                             restart_file, 0.0, false, false, SciMLBase.ReturnCode.Default)
+    integ = AeolisIntegrator(
+        prob, alg, model, s, t0, 0.0, Float64(dt), cb_all, tst,
+        saveat isa AbstractVector ? Float64.(saveat) : Float64(saveat),
+        save_list, Dict{Symbol, _Stats}(), 0, 0.0, Float64[],
+        Dict{Symbol, Vector{Array{T}}}(), fx,
+        restart_every === nothing ? nothing : Float64(restart_every),
+        restart_file, 0.0, false, false, SciMLBase.ReturnCode.Default
+    )
     _stats_clear!(integ)
     for cb in _discrete_callbacks(cb_all)
         cb.initialize(cb, integ.u, integ.t, integ)
@@ -456,12 +476,14 @@ function CommonSolve.init(prob::AeolisProblem,
     return integ
 end
 
-SciMLBase.u_modified!(integ::AeolisIntegrator, b::Bool) = (integ.u_modified=b; nothing)
+SciMLBase.u_modified!(integ::AeolisIntegrator, b::Bool) = (integ.u_modified = b; nothing)
 function SciMLBase.derivative_discontinuity!(integ::AeolisIntegrator, b::Bool)
     return SciMLBase.u_modified!(integ, b)
 end
-function SciMLBase.terminate!(integ::AeolisIntegrator,
-                              retcode::SciMLBase.ReturnCode.T=SciMLBase.ReturnCode.Terminated)
+function SciMLBase.terminate!(
+        integ::AeolisIntegrator,
+        retcode::SciMLBase.ReturnCode.T = SciMLBase.ReturnCode.Terminated
+    )
     integ.terminated = true
     integ.retcode = retcode
     return nothing
@@ -477,7 +499,7 @@ end
 
 function _next_step(integ)
     dt = integ.dtreq
-    filter!(>(integ.t + 1e-9), integ.tstops)
+    filter!(>(integ.t + 1.0e-9), integ.tstops)
     if !isempty(integ.tstops)
         step = dt > 0 ? dt : integ.model.p.dt
         integ.t + step > integ.tstops[1] && (dt = integ.tstops[1] - integ.t)
@@ -490,13 +512,15 @@ end
 
 Take `n` AeoLiS updates, saving output and applying callbacks after each.
 """
-function CommonSolve.step!(integ::AeolisIntegrator, n::Integer=1)
+function CommonSolve.step!(integ::AeolisIntegrator, n::Integer = 1)
     alg = integ.alg
     for _ in 1:n
         integ.terminated && break
         dt = _next_step(integ)
-        step = aeolis_step!(integ.u, integ.model, integ.t, dt, _scheme_symbol(alg),
-                            _solver_arg(alg.solver), alg.linsolve)
+        step = aeolis_step!(
+            integ.u, integ.model, integ.t, dt, _scheme_symbol(alg),
+            _solver_arg(alg.solver), alg.linsolve
+        )
         if step === nothing
             integ.t += abs(dt)
             continue
@@ -534,13 +558,15 @@ function CommonSolve.solve!(integ::AeolisIntegrator)
 end
 
 function _build_solution(integ::AeolisIntegrator{T}) where {T}
-    saved = Dict{Symbol,Array{T}}()
+    saved = Dict{Symbol, Array{T}}()
     for (k, v) in integ.saved
         isempty(v) && continue
-        saved[k] = cat(v...; dims=ndims(first(v)) + 1)
+        saved[k] = cat(v...; dims = ndims(first(v)) + 1)
     end
-    return AeolisSolution(copy(integ.tsaved), saved, copy(integ.u), integ.model, integ.prob,
-                          integ.alg, integ.retcode, copy(integ.model.counters))
+    return AeolisSolution(
+        copy(integ.tsaved), saved, copy(integ.u), integ.model, integ.prob,
+        integ.alg, integ.retcode, copy(integ.model.counters)
+    )
 end
 
 """
@@ -548,9 +574,11 @@ end
 
 Run the simulation and return an [`AeolisSolution`](@ref); keywords as for `init`.
 """
-function CommonSolve.solve(prob::AeolisProblem,
-                           alg::AbstractAeolisAlgorithm=default_algorithm(prob.p);
-                           kwargs...)
+function CommonSolve.solve(
+        prob::AeolisProblem,
+        alg::AbstractAeolisAlgorithm = default_algorithm(prob.p);
+        kwargs...
+    )
     return solve!(init(prob, alg; kwargs...))
 end
 
@@ -560,8 +588,10 @@ end
 Restart the integrator from the initial state of its problem, clearing saved output.
 """
 function SciMLBase.reinit!(integ::AeolisIntegrator)
-    model, s = setup_model(integ.prob.p; T=eltype(integ.u.zb), rng=integ.model.rng,
-                           traits=integ.prob.traits)
+    model, s = setup_model(
+        integ.prob.p; T = eltype(integ.u.zb), rng = integ.model.rng,
+        traits = integ.prob.traits
+    )
     integ.prob.u0 === nothing || copyto_state!(s, integ.prob.u0)
     integ.model = model
     integ.u = s
@@ -588,10 +618,14 @@ Write the time, state and counters of `integ` to `file` (Julia serialization), f
 """
 function save_restart(integ::AeolisIntegrator, file::AbstractString)
     open(file, "w") do io
-        return Serialization.serialize(io,
-                                       (; t=integ.t, u=integ.u, prev=integ.model.prev,
-                                        counters=integ.model.counters,
-                                        dt_opt=integ.model.dt_opt))
+        return Serialization.serialize(
+            io,
+            (;
+                t = integ.t, u = integ.u, prev = integ.model.prev,
+                counters = integ.model.counters,
+                dt_opt = integ.model.dt_opt,
+            )
+        )
     end
     return file
 end

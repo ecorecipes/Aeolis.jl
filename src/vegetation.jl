@@ -9,7 +9,7 @@ Vegetation cover from `veg_file` (negative values set to zero), height
 `hveg_max * sqrt(cover)`, and the vegetated cells. With `veg_model = marram`, marram grass is
 set up from the cover ([`initialize_marram!`](@ref)).
 """
-function initialize_vegetation!(s::AeolisState, m::AeolisModel; traits=nothing)
+function initialize_vegetation!(s::AeolisState, m::AeolisModel; traits = nothing)
     p = m.p
     if p.veg_file !== nothing
         s.rhoveg .= _as_grid(eltype(s.zb), p.veg_file, m.nx + 1, m.ny + 1, :veg_file)
@@ -123,10 +123,12 @@ function grow_vegetation!(s::AeolisState, m::AeolisModel)
         if p.V_ver > 0
             # AeoLiS stores drhoveg as the integer neighbour count from `germinate`, so the
             # growth rate assigned to it is truncated towards zero
-            s.drhoveg[ix] .= trunc.((p.rhoveg_max .- s.rhoveg[ix]) ./ t_veg .-
-                                    (p.v_gam / p.hveg_max) .*
-                                    abs.(s.dzbveg[ix] .- p.dzb_opt) .*
-                                    p.veg_gamma)
+            s.drhoveg[ix] .= trunc.(
+                (p.rhoveg_max .- s.rhoveg[ix]) ./ t_veg .-
+                    (p.v_gam / p.hveg_max) .*
+                    abs.(s.dzbveg[ix] .- p.dzb_opt) .*
+                    p.veg_gamma
+            )
         else
             s.drhoveg[ix] .= 0
         end
@@ -152,8 +154,10 @@ function grow_vegetation!(s::AeolisState, m::AeolisModel)
 end
 
 # Okin's shear reduction along each wind-aligned row (AeoLiS `compute_okin_shear`).
-function _okin_rows(x::AbstractMatrix, ustar::AbstractMatrix, hveg::AbstractMatrix, c1,
-                    intercept)
+function _okin_rows(
+        x::AbstractMatrix, ustar::AbstractMatrix, hveg::AbstractMatrix, c1,
+        intercept
+    )
     intercept = min(intercept, 1.0)
     nx, ny = size(x)
     out = copy(ustar)
@@ -165,7 +169,7 @@ function _okin_rows(x::AbstractMatrix, ustar::AbstractMatrix, hveg::AbstractMatr
             for k in 1:nx
                 xrel = x[k, j] - x[g, j]
                 mult = xrel >= 0 ? intercept + (1 - intercept) * (1 - exp(-xrel * c1 / h)) :
-                       1.0
+                    1.0
                 red = 1 - mult
                 red < 0.00001 && (red = 0.0)
                 red > 1 && (red = 1.0)

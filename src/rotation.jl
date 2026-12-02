@@ -22,7 +22,7 @@ function _rotation_setup(rg::RotationGrid, s::AeolisState)
     u_angle = 270.0 - udir
     xi, yi = _computational_grid!(rg, s.x, s.y, udir)
     o = (rg.x0, rg.y0)
-    gcx, gcy = rotate(xi, yi, -u_angle; origin=o)
+    gcx, gcy = rotate(xi, yi, -u_angle; origin = o)
     gcz = _shear_interpolate(rg, s.x, s.y, s.zb, gcx, gcy, 0.0)
     return u_angle, gcx, gcy, gcz, o
 end
@@ -35,8 +35,8 @@ interpolated back to the model grid.
 """
 function okin_shear!(rg::RotationGrid, s::AeolisState, m::AeolisModel, c1, intercept)
     u_angle, gcx, gcy, _, o = _rotation_setup(rg, s)
-    gcx, gcy = rotate(gcx, gcy, u_angle; origin=o)
-    gix, giy = rotate(s.x, s.y, u_angle; origin=o)
+    gcx, gcy = rotate(gcx, gcy, u_angle; origin = o)
+    gix, giy = rotate(s.x, s.y, u_angle; origin = o)
     gus = _shear_interpolate(rg, gix, giy, s.ustar, gcx, gcy, 0.0)
     ghv = _shear_interpolate(rg, gix, giy, s.hveg, gcx, gcy, 0.0)
     gus = _okin_rows(gcx, gus, ghv, c1, intercept)
@@ -53,8 +53,8 @@ Duna integral; `:quasi2d`, Kroy et al. 2002), with the quasi-2-D separation bubb
 function rotated_shear!(rg::RotationGrid, s::AeolisState, m::AeolisModel)
     p = m.p
     u_angle, gcx, gcy, gcz, o = _rotation_setup(rg, s)
-    gcx, gcy = rotate(gcx, gcy, u_angle; origin=o)
-    gix, giy = rotate(s.x, s.y, u_angle; origin=o)
+    gcx, gcy = rotate(gcx, gcy, u_angle; origin = o)
+    gix, giy = rotate(s.x, s.y, u_angle; origin = o)
     gtau = _shear_interpolate(rg, gix, giy, s.tau, gcx, gcy, 0.0)
     if p.method_shear == :duna2d
         gtau = _shear_duna(gcx, gcz, gtau, 3.0, 1.0)
@@ -141,8 +141,10 @@ function _separation_quasi2d(x, z, tau, dx, p)
     if !p.process_separation
         return zeros(size(z)), zeros(size(z)), tau
     end
-    zsep = _separation(x, z, dx, 1.0, p.c_b, p.mu_b, p.sep_filter_iterations,
-                       p.zsep_y_filter)
+    zsep = _separation(
+        x, z, dx, 1.0, p.c_b, p.mu_b, p.sep_filter_iterations,
+        p.zsep_y_filter
+    )
     hsep = zsep .- z
     delta = 1.0 / (0.2 * 0.5)
     f = min.(max.(1.0 .- delta .* hsep, 0.0), 1.0)

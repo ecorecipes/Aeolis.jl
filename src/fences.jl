@@ -62,7 +62,7 @@ function _fence_shear!(s::AeolisState, m::AeolisModel)
     xi, yi = exact_grid(x0 - D / 2, x0 + D / 2, y0 - D / 2, y0 + D / 2, dx, dy)
     alpha = udir + 90.0
     o = (x0, y0)
-    xc, yc = rotate(xi, yi, alpha; origin=o)
+    xc, yc = rotate(xi, yi, alpha; origin = o)
     zfc = _fence_interp(x, y, zf, xc, yc)
     usx = _fence_interp(x, y, s.ustars, xc, yc)
     # Okin reduction along the rows of the computational grid
@@ -76,9 +76,9 @@ function _fence_shear!(s::AeolisState, m::AeolisModel)
             h > 0 || continue
             for k in 1:nxc
                 xrel = (udir >= 180 && udir <= 360) ? xc[k, j] - xc[g, j] :
-                       -(xc[k, j] - xc[g, j])
+                    -(xc[k, j] - xc[g, j])
                 mult = (xrel >= 0 && xrel / h < 20) ?
-                       intercept + (1 - intercept) * (1 - exp(-xrel * c1 / h)) : 1.0
+                    intercept + (1 - intercept) * (1 - exp(-xrel * c1 / h)) : 1.0
                 red = 1 - mult
                 red < 0.00001 && (red = 0.0)
                 red > 1 && (red = 1.0)
@@ -95,8 +95,8 @@ function _fence_shear!(s::AeolisState, m::AeolisModel)
     gux = usx .* mult_all
     guy = zeros(size(gux))
     gux, guy = rotate(gux, guy, alpha)
-    gix, giy = rotate(x, y, -alpha; origin=o)
-    xc, yc = rotate(xc, yc, -alpha; origin=o)
+    gix, giy = rotate(x, y, -alpha; origin = o)
+    xc, yc = rotate(xc, yc, -alpha; origin = o)
     guy, gux = rotate(gux, guy, -alpha)
     ux = _fence_interp(xc, yc, gux, gix, giy)
     uy = _fence_interp(xc, yc, guy, gix, giy)

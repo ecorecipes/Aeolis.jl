@@ -72,13 +72,13 @@ function avalanche!(s::AeolisState, m::AeolisModel)
         end
         @inbounds for j in 1:ny, i in 1:nx
             qout = max(fx[i, j], 0.0) + max(-fx[i, j], 0.0) + max(fy[i, j], 0.0) +
-                   max(-fy[i, j], 0.0)
+                max(-fy[i, j], 0.0)
             im = i == 1 ? nx : i - 1
             ip = i == nx ? 1 : i + 1
             jm = j == 1 ? ny : j - 1
             jp = j == ny ? 1 : j + 1
             qin = max(fx[im, j], 0.0) + max(-fx[ip, j], 0.0) + max(fy[i, jm], 0.0) +
-                  max(-fy[i, jp], 0.0)
+                max(-fy[i, jp], 0.0)
             zb[i, j] += E * (qin - qout)
         end
     end

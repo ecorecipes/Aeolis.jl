@@ -36,9 +36,11 @@ struct UnknownOptionError <: AeolisError
     allowed::Vector{Symbol}
 end
 function Base.showerror(io::IO, e::UnknownOptionError)
-    return print(io, "UnknownOptionError: parameter :", e.parameter, " has no option :",
-                 e.value, "; options are ",
-                 join((":" * String(a) for a in e.allowed), ", "))
+    return print(
+        io, "UnknownOptionError: parameter :", e.parameter, " has no option :",
+        e.value, "; options are ",
+        join((":" * String(a) for a in e.allowed), ", ")
+    )
 end
 
 """
@@ -53,8 +55,10 @@ struct UnsupportedOptionError <: AeolisError
     reason::String
 end
 function Base.showerror(io::IO, e::UnsupportedOptionError)
-    return print(io, "UnsupportedOptionError: :", e.parameter, " = ", repr(e.value), ": ",
-                 e.reason)
+    return print(
+        io, "UnsupportedOptionError: :", e.parameter, " = ", repr(e.value), ": ",
+        e.reason
+    )
 end
 
 function _check_option(name::Symbol, value::Symbol, allowed)

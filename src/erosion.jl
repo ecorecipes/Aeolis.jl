@@ -51,9 +51,13 @@ function dune_erosion!(s::AeolisState, m::AeolisModel, t::Real)
             zbT[k] > zb[k] && (zbT[k] = zb[k])
         end
         Vc = roots === nothing ? cumsum(dx .* (zb[st0:end] .- zbT[st0:end])) :
-             cumsum(dx .* _resisted_depth.(zb[st0:end], zbT[st0:end],
-                                           view(s.veg_zr, st0:length(x), iy),
-                                           view(s.veg_cr, st0:length(x), iy), roots.tau0))
+            cumsum(
+                dx .* _resisted_depth.(
+                    zb[st0:end], zbT[st0:end],
+                    view(s.veg_zr, st0:length(x), iy),
+                    view(s.veg_cr, st0:length(x), iy), roots.tau0
+                )
+            )
         Vc .-= Vc[1]
         pc = 1 - _normcdf(zToe, eta + wl, sigma_s)
         Nc = pc * dt / Tp

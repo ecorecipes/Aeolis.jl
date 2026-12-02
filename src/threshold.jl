@@ -1,9 +1,11 @@
 # Shear velocity threshold (AeoLiS `threshold.py`): grain size (Bagnold), moisture (several
 # formulations), salt, sheltering by roughness elements and a non-erodible layer.
 
-const MOISTURE_THRESHOLDS = (:belly_johnson, :hotta, :chepil, :saleh_fryear,
-                             :saleh_fryear_mod, :shao, :dong_2002, :gregory_darwish,
-                             :cornelis, :dong_2007)
+const MOISTURE_THRESHOLDS = (
+    :belly_johnson, :hotta, :chepil, :saleh_fryear,
+    :saleh_fryear_mod, :shao, :dong_2002, :gregory_darwish,
+    :cornelis, :dong_2007,
+)
 
 """
     compute_threshold!(s, m)
@@ -59,17 +61,19 @@ make it infinite above `max_moist` percent volumetric moisture.
 """
 function threshold_moisture!(s::AeolisState, m::AeolisModel)
     p = m.p
-    meth = _check_option(:method_moist_threshold, p.method_moist_threshold,
-                         MOISTURE_THRESHOLDS)
+    meth = _check_option(
+        :method_moist_threshold, p.method_moist_threshold,
+        MOISTURE_THRESHOLDS
+    )
     conv = p.rhow / (p.rhog * (1.0 - p.porosity))
     lim = p.resw_moist * conv + 0.005
     d = sum(p.grain_size .* vec(m.grain_dist[1, :]))
     K = if meth == :dong_2002
         dmm = d * 1000
         dmm < 0.135 ? 2.51 :
-        dmm < 0.150 ? 2.05 :
-        dmm < 0.200 ? 2.75 :
-        dmm < 0.250 ? 1.59 : dmm < 0.400 ? 1.87 : 2.15
+            dmm < 0.15 ? 2.05 :
+            dmm < 0.2 ? 2.75 :
+            dmm < 0.25 ? 1.59 : dmm < 0.4 ? 1.87 : 2.15
     else
         0.0
     end
@@ -94,14 +98,20 @@ function threshold_moisture!(s::AeolisState, m::AeolisModel)
                 u * sqrt(1 + K * 100 * mg)
             elseif meth == :gregory_darwish
                 wdiff = max(mg - 0.5 * p.w1_5, 0.0)
-                u * sqrt(1 + mg + 6 / pi * 6.12e-05 / (p.rhog * p.g * d^2) +
-                         738.8 / (p.rhow * p.g * d) * exp(-0.1 * mg / p.w1_5) * wdiff)
+                u * sqrt(
+                    1 + mg + 6 / pi * 6.12e-5 / (p.rhog * p.g * d^2) +
+                        738.8 / (p.rhow * p.g * d) * exp(-0.1 * mg / p.w1_5) * wdiff
+                )
             elseif meth == :cornelis
-                sqrt(0.013 *
-                     (1 + mg +
-                      1.7e-4 / ((p.rhog - p.rhoa) * p.g * d^2) *
-                      (1 + 3e14 * 0.075^2 * d / (10^9 * exp(-6.5 * mg / p.w1_5)))) *
-                     (p.rhog - p.rhoa) / p.rhoa * p.g * d)
+                sqrt(
+                    0.013 *
+                        (
+                        1 + mg +
+                            1.7e-4 / ((p.rhog - p.rhoa) * p.g * d^2) *
+                            (1 + 3.0e14 * 0.075^2 * d / (10^9 * exp(-6.5 * mg / p.w1_5)))
+                    ) *
+                        (p.rhog - p.rhoa) / p.rhoa * p.g * d
+                )
             else # :dong_2007
                 0.16 * sqrt((p.rhog - p.rhoa) / p.rhoa * p.g * d) * (1 + 478.2 * mg^1.52)
             end
@@ -121,7 +131,7 @@ function threshold_salt!(s::AeolisState, m::AeolisModel)
     p = m.p
     for q in 1:m.nf, j in axes(s.zb, 2), i in axes(s.zb, 1)
         cs = p.csalt * (1.0 - s.salt[i, j, 1])
-        s.uth[i, j, q] *= 1.03 * exp(0.1027 * 1e3 * cs)
+        s.uth[i, j, q] *= 1.03 * exp(0.1027 * 1.0e3 * cs)
     end
     return s
 end

@@ -27,9 +27,9 @@ function grainspeed_duran(s::AeolisState, m::AeolisModel)
     dzs = zeros(size(z))
     dzn = zeros(size(z))
     dzs[2:(end - 1), :] .= (z[3:end, :] .- z[1:(end - 2), :]) ./
-                           (x[3:end, :] .- x[1:(end - 2), :])
+        (x[3:end, :] .- x[1:(end - 2), :])
     dzn[:, 2:(end - 1)] .= (z[:, 1:(end - 2)] .- z[:, 3:end]) ./
-                           (y[:, 1:(end - 2)] .- y[:, 3:end])
+        (y[:, 1:(end - 2)] .- y[:, 3:end])
     r = 1.0
     c = 14.0 / (1.0 + 1.4 * r)
     tv = (v / g^2)^(1 / 3)
@@ -37,9 +37,9 @@ function grainspeed_duran(s::AeolisState, m::AeolisModel)
     z1 = 35.0 * lv
     A, B = 0.95, 5.12
     full = p.method_grainspeed == :duran_full
-    ua = full ? zeros(ComplexF64, size(z)) : nothing
-    ve = full ? zeros(ComplexF64, size(z)) : nothing
-    dh = full ? zeros(ComplexF64, size(z)) : nothing
+    ua = full ? zeros(ComplexF64, size(z)) : Matrix{ComplexF64}(undef, 0, 0)
+    ve = full ? zeros(ComplexF64, size(z)) : Matrix{ComplexF64}(undef, 0, 0)
+    dh = full ? zeros(ComplexF64, size(z)) : Matrix{ComplexF64}(undef, 0, 0)
     for q in 1:nf
         z0 = d[q] / 20.0
         alpha = 0.17 * d[q] / lv
@@ -66,9 +66,9 @@ function grainspeed_duran(s::AeolisState, m::AeolisModel)
             ueff0 = (uth / kappa) * (log(z1 / z0) + (z1 / zm) * (s.ustar0[i, j] / uth - 1))
             u0[i, j, q] = ueff0 - uf / sqrt(2 * alpha)
             usa = (ueff - uf / (sqrt(2.0 * alpha) * Ax)) * ets -
-                  (sqrt(2 * alpha) * uf / Ax) * dhs
+                (sqrt(2 * alpha) * uf / Ax) * dhs
             una = (ueff - uf / (sqrt(2.0 * alpha) * Ax)) * etn -
-                  (sqrt(2 * alpha) * uf / Ax) * dhn
+                (sqrt(2 * alpha) * uf / Ax) * dhn
             if full # solved below for the whole grid at once
                 ua[i, j] = complex(usa, una)
                 ve[i, j] = complex(ueff * ets, ueff * etn)
@@ -104,10 +104,12 @@ end
 # with a nonzero difference have converged. When the loop runs out, the result is the
 # second-to-last iterate. scipy warns when some cells have not converged and raises when
 # none has; both are reported here as a warning.
-function _duran_full(u0::AbstractMatrix{<:Complex}, veff::AbstractMatrix{<:Complex}, uf,
-                     alpha, dh::AbstractMatrix{<:Complex}; maxiter::Int=20, tol=0.05)
+function _duran_full(
+        u0::AbstractMatrix{<:Complex}, veff::AbstractMatrix{<:Complex}, uf,
+        alpha, dh::AbstractMatrix{<:Complex}; maxiter::Int = 20, tol = 0.05
+    )
     f(ui, k) = (veff[k] - ui) * abs(veff[k] - ui) / uf^2 - ui / (2 * alpha * abs(ui)) -
-               dh[k]
+        dh[k]
     ge0(z) = real(z) > 0 || (real(z) == 0 && imag(z) >= 0)
     n = length(u0)
     dx = eps(Float64)^0.33
@@ -143,7 +145,7 @@ function _duran_full(u0::AbstractMatrix{<:Complex}, veff::AbstractMatrix{<:Compl
     end
     if !any(.!nz .& failures) && any(failures)
         @warn "duran_full grain speed: $(count(failures)) of $n cells did not converge " *
-              "after $maxiter secant iterations"
+            "after $maxiter secant iterations"
     end
     return reshape(pv, size(u0))
 end
@@ -216,27 +218,35 @@ function equilibrium!(s::AeolisState, m::AeolisModel)
                 s.Cuf[i, j, q] = max(0.0, p.Cb * rhoa / g * (ust - uthf)^3 / uu)
                 s.Cu0[i, j, q] = max(0.0, p.Cb * rhoa / g * (ust0 - uth0)^3 / uu)
             elseif meth == :bagnold_gs
-                f = p.Cb * sqrt(m.grain_size[q] / 0.000250) * rhoa / g * (ust - uth)^3 / uu
+                f = p.Cb * sqrt(m.grain_size[q] / 0.00025) * rhoa / g * (ust - uth)^3 / uu
                 s.Cu[i, j, q] = max(0.0, f)
                 s.Cuf[i, j, q] = max(0.0, f)
                 s.Cu0[i, j, q] = max(0.0, f)
             elseif meth == :kawamura
                 s.Cu[i, j, q] = max(0.0, p.Ck * rhoa / g * (ust + uth)^2 * (ust - uth) / uu)
-                s.Cuf[i, j, q] = max(0.0,
-                                     p.Ck * rhoa / g * (ust + uthf)^2 * (ust - uthf) / uu)
+                s.Cuf[i, j, q] = max(
+                    0.0,
+                    p.Ck * rhoa / g * (ust + uthf)^2 * (ust - uthf) / uu
+                )
             elseif meth == :lettau
                 s.Cu[i, j, q] = max(0.0, p.Cl * rhoa / g * ust^2 * (ust - uth) / uu)
                 s.Cuf[i, j, q] = max(0.0, p.Cl * rhoa / g * ust^2 * (ust - uthf) / uu)
             elseif meth == :dk
-                s.Cu[i, j, q] = max(0.0,
-                                    p.Cdk * rhoa / g * 0.8 * uth * (ust^2 - (0.8 * uth)^2) /
-                                    uu)
-                s.Cuf[i, j, q] = max(0.0,
-                                     p.Cdk * rhoa / g * 0.8 * uthf *
-                                     (ust^2 - (0.8 * uthf)^2) / uu)
-                s.Cu0[i, j, q] = max(0.0,
-                                     p.Cdk * rhoa / g * 0.8 * uth0 *
-                                     (ust0^2 - (0.8 * uth0)^2) / uu)
+                s.Cu[i, j, q] = max(
+                    0.0,
+                    p.Cdk * rhoa / g * 0.8 * uth * (ust^2 - (0.8 * uth)^2) /
+                        uu
+                )
+                s.Cuf[i, j, q] = max(
+                    0.0,
+                    p.Cdk * rhoa / g * 0.8 * uthf *
+                        (ust^2 - (0.8 * uthf)^2) / uu
+                )
+                s.Cu0[i, j, q] = max(
+                    0.0,
+                    p.Cdk * rhoa / g * 0.8 * uth0 *
+                        (ust0^2 - (0.8 * uth0)^2) / uu
+                )
             elseif meth == :sauermann
                 a = 0.35
                 s.Cu[i, j, q] = max(0.0, 2.0 * a * rhoa / g * (ust^2 - uth^2))
@@ -264,9 +274,9 @@ interaction factor `bi`, normalised. Returns `(w, w_air, w_bed)`.
 """
 function compute_weights(s::AeolisState, m::AeolisModel)
     bi = m.p.bi
-    w_air = normalize_along(s.Ct, 3; ref=s.Cu)
+    w_air = normalize_along(s.Ct, 3; ref = s.Cu)
     w_bed = normalize_along(s.mass[:, :, 1, :], 3)
-    sa = sum(w_air; dims=3)
+    sa = sum(w_air; dims = 3)
     w = (1.0 - bi) .* w_air .+ (1.0 .- min.(1.0, (1.0 - bi) .* sa)) .* w_bed
     return normalize_along(w, 3), w_air, w_bed
 end
@@ -279,10 +289,10 @@ weights are all zero get equal weights.
 """
 function renormalize_weights!(w::AbstractArray, ix::Integer)
     nf = size(w, 3)
-    f = sum(w[:, :, 1:(ix - 1)]; dims=3)
+    f = sum(w[:, :, 1:(ix - 1)]; dims = 3)
     rest = normalize_along(w[:, :, ix:nf], 3)
     w[:, :, ix:nf] .= rest .* (1.0 .- f)
-    s = sum(w; dims=3)
+    s = sum(w; dims = 3)
     for k in CartesianIndices(w)
         sk = s[k[1], k[2], 1]
         w[k] = sk != 0 ? w[k] / sk : 1.0 / nf

@@ -32,8 +32,8 @@ and the shear velocity and stress of the undisturbed wind over a bed of roughnes
 """
 function interpolate_wind!(s::AeolisState, m::AeolisModel, t::Real)
     p = m.p
-    if p.process_wind && m.wind !== nothing
-        w = m.wind
+    w = m.wind
+    if p.process_wind && w !== nothing
         k = findfirst(==(t), view(w, :, 1))
         if k !== nothing
             s.uw .= w[k, 2]
@@ -156,14 +156,16 @@ methods `:quasi2d` (Kroy et al. 2002) and `:duna2d` along wind-aligned transects
 """
 function compute_shear!(s::AeolisState, m::AeolisModel)
     p = m.p
-    (p.process_shear && m.ny > 0 && m.shear !== nothing) || return s
+    sh = m.shear
+    (p.process_shear && m.ny > 0 && sh !== nothing) || return s
     if p.method_shear == :fft
-        sh = m.shear
-        taus, taun, hsep = wind_shear!(sh, s.x, s.y, s.zb, s.taus, s.taun, s.uw[1, 1],
-                                       s.udir[1, 1], p.process_separation, p.c_b, p.mu_b,
-                                       s.taus0[1, 1], s.taun0[1, 1],
-                                       p.sep_filter_iterations,
-                                       p.zsep_y_filter)
+        taus, taun, hsep = wind_shear!(
+            sh, s.x, s.y, s.zb, s.taus, s.taun, s.uw[1, 1],
+            s.udir[1, 1], p.process_separation, p.c_b, p.mu_b,
+            s.taus0[1, 1], s.taun0[1, 1],
+            p.sep_filter_iterations,
+            p.zsep_y_filter
+        )
         s.taus .= taus
         s.taun .= taun
         s.tau .= hypot.(s.taus, s.taun)
@@ -173,7 +175,7 @@ function compute_shear!(s::AeolisState, m::AeolisModel)
             s.zsep .= s.hsep .+ s.zb
         end
     else
-        tau, zsep, hsep = rotated_shear!(m.shear, s, m)
+        tau, zsep, hsep = rotated_shear!(sh, s, m)
         s.tau .= tau
         @. s.taus = -s.tau * sin((-p.alfa + s.udir) / 180.0 * pi)
         @. s.taun = -s.tau * cos((-p.alfa + s.udir) / 180.0 * pi)

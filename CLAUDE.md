@@ -50,6 +50,6 @@ julia scripts/sync_vignettes.jl [--check]                         # copy vignett
 
 ## Style
 
-JuliaFormatter `yas`; docstrings on every exported name (`test/test_docstrings.jl`); the docs build is strict;
+Runic.jl formatting; docstrings on every exported name (`test/test_docstrings.jl`); the docs build is strict;
 typed exceptions in `src/errors.jl` subtyping `AeolisError` with the offending names in the message, invalid
 arguments and keywords raise `ArgumentError`, never a bare `error("...")`; seeded RNGs only in tests; no emojis.

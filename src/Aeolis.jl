@@ -18,7 +18,7 @@ module Aeolis
 
 using CommonSolve: CommonSolve, init, solve, solve!, step!
 using SciMLBase: SciMLBase, CallbackSet, DiscreteCallback, EnsembleProblem, ReturnCode,
-                 remake, reinit!, terminate!, u_modified!, add_tstop!
+    remake, reinit!, terminate!, u_modified!, add_tstop!
 using DataInterpolations: DataInterpolations
 using Dates: Dates
 using DelimitedFiles: DelimitedFiles
@@ -67,19 +67,19 @@ export AeolisError, ConfigurationError, UnknownOptionError, UnsupportedOptionErr
 export AeolisParameters, parameter_info, remake_parameters
 export AeolisState, state_info
 export MarramTraits, marram_traits, marram_info, MarramCell, marram_rates, marram_step,
-       simulate_marram, marram_experiment, marram_ranges, marram_sample,
-       write_marram_traits, integrated_shear_resistance
+    simulate_marram, marram_experiment, marram_ranges, marram_sample,
+    write_marram_traits, integrated_shear_resistance
 export AeolisProblem, AeolisIntegrator, AeolisSolution, transect, statistic
 export AbstractAeolisAlgorithm, EulerBackward, CrankNicolson, EulerForward,
-       default_algorithm
+    default_algorithm
 export AbstractTransportSolver, Trunk, Pieter, SteadyState, SteadyStatePieter,
-       SciMLSteadyState
+    SciMLSteadyState
 export read_config, write_config, run_config, write_netcdf, load_array
 export save_restart
 export init, solve, solve!, step!, remake, reinit!, terminate!, u_modified!, add_tstop!
 export CallbackSet, DiscreteCallback, EnsembleProblem, ReturnCode
 export AbstractCoastalAction, BeachNourishment, SandFenceAction, VegetationPlanting,
-       CoastalManagementAction, ManagedAeolisProblem
+    CoastalManagementAction, ManagedAeolisProblem
 export aeolis_utility, aeolis_decision_problem, aeolis_monitoring_study
 
 end

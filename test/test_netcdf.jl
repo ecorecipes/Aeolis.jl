@@ -1,9 +1,11 @@
 @testset "netCDF output" begin
     x = collect(0.0:1.0:30.0)
-    p = AeolisParameters(; xgrid_file=x, bed_file=0.05 .* x,
-                         wind_file=[0.0 12.0 270.0; 7200.0 12.0 270.0], dt=600.0,
-                         tstop=1200.0, output_times=600.0,
-                         output_vars=[:zb, :Ct, :mass], output_types=[:avg])
+    p = AeolisParameters(;
+        xgrid_file = x, bed_file = 0.05 .* x,
+        wind_file = [0.0 12.0 270.0; 7200.0 12.0 270.0], dt = 600.0,
+        tstop = 1200.0, output_times = 600.0,
+        output_vars = [:zb, :Ct, :mass], output_types = [:avg]
+    )
     sol = solve(AeolisProblem(p))
     file = joinpath(mktempdir(), "out.nc")
     write_netcdf(file, sol)

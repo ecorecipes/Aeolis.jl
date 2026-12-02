@@ -11,183 +11,316 @@ const DAYS_PER_YEAR = 365.25
 # Evidence: :M measured on marram (or A. breviligulata where the source says so); :D derived
 # from measurements; :P a prior without a direct measurement. `low` and `high` bound the
 # plausible range for sensitivity analysis; `source` is a key of the bibliography.
-const MARRAM_TRAIT_TABLE = Tuple{Symbol,Float64,String,Symbol,Float64,Float64,String,
-                                 String}[
-                                         # growing season
-                                         (:season_start, 91.0, "day of year", :M, 60.0,
-                                          121.0, "Nolet2018",
-                                          "First day of the growing season (1 April)"),
-                                         (:season_end, 273.0, "day of year", :M, 213.0,
-                                          304.0, "Nolet2018",
-                                          "Last day of the growing season (30 September)"),
-                                         (:season_ramp, 14.0, "day", :P, 0.0, 30.0,
-                                          "Bonte2021",
-                                          "Length of the linear ramps at each end of the season"),
-                                         # burial
-                                         (:burial_window, 30.0, "day", :P, 14.0, 90.0,
-                                          "Nolet2018",
-                                          "Time scale of the moving average of the rate of bed-level change"),
-                                         (:burial_opt, 0.31, "m/season", :M, 0.27, 0.35,
-                                          "Nolet2018",
-                                          "Burial per growing season at which growth is fastest"),
-                                         (:burial_c_lo, 2.0, "m/season", :D, 1.0, 5.0,
-                                          "Reijers2021",
-                                          "Width of the burial response below the optimum"),
-                                         (:burial_c_hi, 0.26, "m/season", :M, 0.08, 0.47,
-                                          "Nolet2018",
-                                          "Width of the burial response above the optimum"),
-                                         # shoots
-                                         (:r, 6.3, "1/year", :D, 4.0, 8.0, "Reijers2021",
-                                          "Relative growth rate of shoot density per year of full growing season"),
-                                         (:N_max, 470.0, "1/m^2", :M, 250.0, 1000.0,
-                                          "Kosmalla2025",
-                                          "Shoot density of a closed stand"),
-                                         (:N_min, 0.5, "1/m^2", :P, 0.1, 2.0, "",
-                                          "Shoot density below which a cell is bare"),
-                                         (:m0, 0.2, "1/year", :D, 0.1, 0.4, "Kosmalla2025",
-                                          "Background shoot mortality"),
-                                         (:h_min, 0.1, "m", :P, 0.05, 0.2,
-                                          "MaunLapierre1984",
-                                          "Exposed canopy height below which buried shoots are smothered"),
-                                         (:tau_sm, 56.0, "day", :D, 30.0, 120.0,
-                                          "Reijers2021",
-                                          "Time scale of death of fully smothered shoots"),
-                                         # canopy height
-                                         (:h_max, 0.8, "m", :M, 0.65, 1.0, "Kosmalla2025",
-                                          "Height of a mature canopy"),
-                                         (:e0, 0.003, "m/day", :D, 0.002, 0.004,
-                                          "Reijers2021",
-                                          "Shoot elongation without burial"),
-                                         (:e1, 0.011, "(m/day)/(m/season)", :D, 0.008,
-                                          0.014, "Reijers2021",
-                                          "Increase of shoot elongation with burial"),
-                                         # root-zone water
-                                         (:porosity, 0.42, "-", :M, 0.35, 0.45,
-                                          "Homberger2026", "Porosity of the root zone"),
-                                         (:Z_r, 0.5, "m", :M, 0.3, 1.0, "Homberger2026",
-                                          "Depth of the root zone"),
-                                         (:s_h, 0.01, "-", :M, 0.005, 0.024,
-                                          "Homberger2026",
-                                          "Relative soil moisture at the hygroscopic point"),
-                                         (:s_w, 0.096, "-", :M, 0.024, 0.114,
-                                          "Homberger2024",
-                                          "Relative soil moisture at wilting of marram"),
-                                         (:s_star, 0.145, "-", :M, 0.12, 0.155,
-                                          "Homberger2026",
-                                          "Relative soil moisture below which marram closes its stomata"),
-                                         (:s_fc, 0.16, "-", :M, 0.08, 0.2, "Homberger2026",
-                                          "Relative soil moisture at field capacity"),
-                                         (:E_w, 0.1, "mm/day", :M, 0.05, 0.2,
-                                          "Homberger2026",
-                                          "Evaporation from the root zone at wilting"),
-                                         (:E_max, 5.0, "mm/day", :M, 2.3, 19.7,
-                                          "Homberger2026",
-                                          "Transpiration of a closed canopy without water stress"),
-                                         (:K_s, 5040.0, "mm/day", :M, 1000.0, 10000.0,
-                                          "Homberger2026",
-                                          "Saturated hydraulic conductivity"),
-                                         (:b_leak, 4.05, "-", :M, 4.05, 12.1,
-                                          "Homberger2026",
-                                          "Exponent of the drainage curve"),
-                                         (:interception, 0.5, "mm/day", :M, 0.0, 1.0,
-                                          "Homberger2026",
-                                          "Rainfall intercepted by the canopy"),
-                                         (:q_stress, 3.0, "-", :M, 1.0, 4.0,
-                                          "Homberger2026",
-                                          "Exponent of the water stress curve"),
-                                         (:t_dry, 21.0, "day", :D, 14.0, 28.0, "Dixon2004",
-                                          "Spell below wilting after which drought kills shoots"),
-                                         (:k_dry, 0.03, "1/day", :D, 0.01, 0.06,
-                                          "Dixon2004",
-                                          "Drought mortality after that spell"),
-                                         # flooding
-                                         (:D50, 9.1, "day", :D, 1.0, 20.0, "Aptekar2000",
-                                          "Continuous submergence in seawater that halves survival"),
-                                         (:k_flood, 5.3, "-", :D, 2.0, 8.0, "Aptekar2000",
-                                          "Steepness of survival against submergence"),
-                                         # soil-biota pressure
-                                         (:d_f, 0.35, "m/season", :D, 0.3, 0.6, "Nolet2018",
-                                          "Burial per growing season that fully relieves soil-biota pressure"),
-                                         (:tau_P, 0.9, "year", :D, 0.5, 2.0, "Nolet2018",
-                                          "Time scale of the build-up of soil-biota pressure"),
-                                         (:P_seed, 0.02, "-", :P, 0.005, 0.1,
-                                          "vanderStoel2002",
-                                          "Pressure that seeds the build-up in fresh sand"),
-                                         (:tau_relief, 0.25, "year", :P, 0.08, 1.0,
-                                          "deRooijvanderGoes1996",
-                                          "Time scale of relief from soil-biota pressure by fresh sand"),
-                                         (:p_max, 0.7, "-", :P, 0.4, 0.9,
-                                          "vanderPutten1993",
-                                          "Loss of vigour under full soil-biota pressure"),
-                                         # lateral spread and establishment (grid model)
-                                         (:v_front, 0.4, "m/season", :M, 0.3, 0.5,
-                                          "Keijsers2015",
-                                          "Speed of the front of a spreading patch"),
-                                         (:f_jump, 0.1, "-", :P, 0.0, 0.3, "Bonte2021",
-                                          "Fraction of colonisations that jump beyond the neighbours"),
-                                         (:jump_distance, 0.6, "m", :P, 0.4, 1.0,
-                                          "Bonte2021",
-                                          "Distance of a jump (three cells of 0.2 m in Bonte et al.)"),
-                                         (:N_new, 0.05, "-", :P, 0.01, 0.1, "",
-                                          "Shoot density of a newly colonised cell, relative to N_max"),
-                                         (:h_new, 0.2, "m", :P, 0.1, 0.4, "",
-                                          "Canopy height of a newly colonised cell"),
-                                         (:zr_new, 0.3, "m", :P, 0.1, 0.5, "",
-                                          "Rooted layer of a newly colonised cell"),
-                                         (:establishment, 0.0, "1/year", :P, 0.0, 0.05,
-                                          "Keijsers2016",
-                                          "Establishment away from existing plants, per cell"),
-                                         # roots, rooted layer and reinforcement
-                                         (:tau_r_grow, 0.02, "year", :D, 0.005, 0.05,
-                                          "Reijers2021",
-                                          "Response time of roots and rhizomes growing toward their target"),
-                                         (:tau_r_decay, 2.0, "year", :P, 1.0, 4.0, "",
-                                          "Response time of roots and rhizomes above their target (die-back)"),
-                                         (:m_shoot, 0.001, "kg", :D, 0.0005, 0.002,
-                                          "Reijers2021",
-                                          "Dry mass of a shoot"),
-                                         (:Br_max, 1.2, "kg/m^2", :P, 0.5, 2.0, "",
-                                          "Largest root and rhizome mass"),
-                                         (:rs0, 0.5, "-", :M, 0.3, 0.7, "Reijers2021",
-                                          "Root:shoot ratio without burial"),
-                                         (:rs1, 1.0, "-", :M, 0.7, 1.3, "Reijers2021",
-                                          "Root:shoot ratio at burial rs_d1"),
-                                         (:rs2, 2.5, "-", :M, 1.8, 3.2, "Reijers2021",
-                                          "Root:shoot ratio at burial rs_d2 and above"),
-                                         (:rs_d1, 0.26, "m/season", :M, 0.2, 0.26,
-                                          "Reijers2021",
-                                          "Burial of the intermediate root:shoot ratio"),
-                                         (:rs_d2, 0.52, "m/season", :M, 0.3, 0.52,
-                                          "Reijers2021",
-                                          "Burial of the largest root:shoot ratio"),
-                                         (:zr_max, 1.5, "m", :M, 0.6, 2.0, "Homberger2024",
-                                          "Deepest rooted layer"),
-                                         (:f_fine, 0.17, "-", :D, 0.1, 0.3,
-                                          "DeBattisti2020",
-                                          "Fraction of root mass in fine roots, fitted to the erosion of mature stands"),
-                                         (:k_wu, 1.2, "-", :M, 1.0, 1.2, "Wu1979",
-                                          "Wu-Waldron orientation factor"),
-                                         (:k_fb, 0.4, "-", :D, 0.2, 0.6, "Schwarz2013",
-                                          "Fibre-bundle correction of the Wu-Waldron model"),
-                                         (:T_r, 15.0, "MPa", :P, 10.0, 40.0, "",
-                                          "Tensile strength of roots"),
-                                         (:rho_root, 350.0, "kg/m^3", :M, 250.0, 450.0,
-                                          "WalkerZinnert2022",
-                                          "Root tissue density"),
-                                         (:zr_min_cr, 0.3, "m", :P, 0.2, 0.5, "",
-                                          "Least depth over which roots are spread for reinforcement"),
-                                         (:c_max, 5.0, "kPa", :M, 2.0, 6.0, "Figlus2014",
-                                          "Largest root reinforcement"),
-                                         (:tau0, 2.5, "kPa", :M, 2.0, 3.0, "Erikson2007",
-                                          "Shear strength of moist bare sand"),
-                                         # drag
-                                         (:a_f, 0.026, "m", :M, 0.013, 0.026,
-                                          "LaporteFauret2024",
-                                          "Frontal width of a shoot per unit height"),
-                                         (:kappa, 0.5, "-", :P, 0.3, 1.0, "",
-                                          "Share of frontal area not hidden by overlap"),
-                                         (:m_beta, 50.0, "-", :M, 46.0, 76.0, "Walter2012",
-                                          "Product of Raupach's m and beta for live grass")]
+const MARRAM_TRAIT_TABLE = Tuple{
+    Symbol, Float64, String, Symbol, Float64, Float64, String,
+    String,
+}[
+    # growing season
+    (
+        :season_start, 91.0, "day of year", :M, 60.0,
+        121.0, "Nolet2018",
+        "First day of the growing season (1 April)",
+    ),
+    (
+        :season_end, 273.0, "day of year", :M, 213.0,
+        304.0, "Nolet2018",
+        "Last day of the growing season (30 September)",
+    ),
+    (
+        :season_ramp, 14.0, "day", :P, 0.0, 30.0,
+        "Bonte2021",
+        "Length of the linear ramps at each end of the season",
+    ),
+    # burial
+    (
+        :burial_window, 30.0, "day", :P, 14.0, 90.0,
+        "Nolet2018",
+        "Time scale of the moving average of the rate of bed-level change",
+    ),
+    (
+        :burial_opt, 0.31, "m/season", :M, 0.27, 0.35,
+        "Nolet2018",
+        "Burial per growing season at which growth is fastest",
+    ),
+    (
+        :burial_c_lo, 2.0, "m/season", :D, 1.0, 5.0,
+        "Reijers2021",
+        "Width of the burial response below the optimum",
+    ),
+    (
+        :burial_c_hi, 0.26, "m/season", :M, 0.08, 0.47,
+        "Nolet2018",
+        "Width of the burial response above the optimum",
+    ),
+    # shoots
+    (
+        :r, 6.3, "1/year", :D, 4.0, 8.0, "Reijers2021",
+        "Relative growth rate of shoot density per year of full growing season",
+    ),
+    (
+        :N_max, 470.0, "1/m^2", :M, 250.0, 1000.0,
+        "Kosmalla2025",
+        "Shoot density of a closed stand",
+    ),
+    (
+        :N_min, 0.5, "1/m^2", :P, 0.1, 2.0, "",
+        "Shoot density below which a cell is bare",
+    ),
+    (
+        :m0, 0.2, "1/year", :D, 0.1, 0.4, "Kosmalla2025",
+        "Background shoot mortality",
+    ),
+    (
+        :h_min, 0.1, "m", :P, 0.05, 0.2,
+        "MaunLapierre1984",
+        "Exposed canopy height below which buried shoots are smothered",
+    ),
+    (
+        :tau_sm, 56.0, "day", :D, 30.0, 120.0,
+        "Reijers2021",
+        "Time scale of death of fully smothered shoots",
+    ),
+    # canopy height
+    (
+        :h_max, 0.8, "m", :M, 0.65, 1.0, "Kosmalla2025",
+        "Height of a mature canopy",
+    ),
+    (
+        :e0, 0.003, "m/day", :D, 0.002, 0.004,
+        "Reijers2021",
+        "Shoot elongation without burial",
+    ),
+    (
+        :e1, 0.011, "(m/day)/(m/season)", :D, 0.008,
+        0.014, "Reijers2021",
+        "Increase of shoot elongation with burial",
+    ),
+    # root-zone water
+    (
+        :porosity, 0.42, "-", :M, 0.35, 0.45,
+        "Homberger2026", "Porosity of the root zone",
+    ),
+    (
+        :Z_r, 0.5, "m", :M, 0.3, 1.0, "Homberger2026",
+        "Depth of the root zone",
+    ),
+    (
+        :s_h, 0.01, "-", :M, 0.005, 0.024,
+        "Homberger2026",
+        "Relative soil moisture at the hygroscopic point",
+    ),
+    (
+        :s_w, 0.096, "-", :M, 0.024, 0.114,
+        "Homberger2024",
+        "Relative soil moisture at wilting of marram",
+    ),
+    (
+        :s_star, 0.145, "-", :M, 0.12, 0.155,
+        "Homberger2026",
+        "Relative soil moisture below which marram closes its stomata",
+    ),
+    (
+        :s_fc, 0.16, "-", :M, 0.08, 0.2, "Homberger2026",
+        "Relative soil moisture at field capacity",
+    ),
+    (
+        :E_w, 0.1, "mm/day", :M, 0.05, 0.2,
+        "Homberger2026",
+        "Evaporation from the root zone at wilting",
+    ),
+    (
+        :E_max, 5.0, "mm/day", :M, 2.3, 19.7,
+        "Homberger2026",
+        "Transpiration of a closed canopy without water stress",
+    ),
+    (
+        :K_s, 5040.0, "mm/day", :M, 1000.0, 10000.0,
+        "Homberger2026",
+        "Saturated hydraulic conductivity",
+    ),
+    (
+        :b_leak, 4.05, "-", :M, 4.05, 12.1,
+        "Homberger2026",
+        "Exponent of the drainage curve",
+    ),
+    (
+        :interception, 0.5, "mm/day", :M, 0.0, 1.0,
+        "Homberger2026",
+        "Rainfall intercepted by the canopy",
+    ),
+    (
+        :q_stress, 3.0, "-", :M, 1.0, 4.0,
+        "Homberger2026",
+        "Exponent of the water stress curve",
+    ),
+    (
+        :t_dry, 21.0, "day", :D, 14.0, 28.0, "Dixon2004",
+        "Spell below wilting after which drought kills shoots",
+    ),
+    (
+        :k_dry, 0.03, "1/day", :D, 0.01, 0.06,
+        "Dixon2004",
+        "Drought mortality after that spell",
+    ),
+    # flooding
+    (
+        :D50, 9.1, "day", :D, 1.0, 20.0, "Aptekar2000",
+        "Continuous submergence in seawater that halves survival",
+    ),
+    (
+        :k_flood, 5.3, "-", :D, 2.0, 8.0, "Aptekar2000",
+        "Steepness of survival against submergence",
+    ),
+    # soil-biota pressure
+    (
+        :d_f, 0.35, "m/season", :D, 0.3, 0.6, "Nolet2018",
+        "Burial per growing season that fully relieves soil-biota pressure",
+    ),
+    (
+        :tau_P, 0.9, "year", :D, 0.5, 2.0, "Nolet2018",
+        "Time scale of the build-up of soil-biota pressure",
+    ),
+    (
+        :P_seed, 0.02, "-", :P, 0.005, 0.1,
+        "vanderStoel2002",
+        "Pressure that seeds the build-up in fresh sand",
+    ),
+    (
+        :tau_relief, 0.25, "year", :P, 0.08, 1.0,
+        "deRooijvanderGoes1996",
+        "Time scale of relief from soil-biota pressure by fresh sand",
+    ),
+    (
+        :p_max, 0.7, "-", :P, 0.4, 0.9,
+        "vanderPutten1993",
+        "Loss of vigour under full soil-biota pressure",
+    ),
+    # lateral spread and establishment (grid model)
+    (
+        :v_front, 0.4, "m/season", :M, 0.3, 0.5,
+        "Keijsers2015",
+        "Speed of the front of a spreading patch",
+    ),
+    (
+        :f_jump, 0.1, "-", :P, 0.0, 0.3, "Bonte2021",
+        "Fraction of colonisations that jump beyond the neighbours",
+    ),
+    (
+        :jump_distance, 0.6, "m", :P, 0.4, 1.0,
+        "Bonte2021",
+        "Distance of a jump (three cells of 0.2 m in Bonte et al.)",
+    ),
+    (
+        :N_new, 0.05, "-", :P, 0.01, 0.1, "",
+        "Shoot density of a newly colonised cell, relative to N_max",
+    ),
+    (
+        :h_new, 0.2, "m", :P, 0.1, 0.4, "",
+        "Canopy height of a newly colonised cell",
+    ),
+    (
+        :zr_new, 0.3, "m", :P, 0.1, 0.5, "",
+        "Rooted layer of a newly colonised cell",
+    ),
+    (
+        :establishment, 0.0, "1/year", :P, 0.0, 0.05,
+        "Keijsers2016",
+        "Establishment away from existing plants, per cell",
+    ),
+    # roots, rooted layer and reinforcement
+    (
+        :tau_r_grow, 0.02, "year", :D, 0.005, 0.05,
+        "Reijers2021",
+        "Response time of roots and rhizomes growing toward their target",
+    ),
+    (
+        :tau_r_decay, 2.0, "year", :P, 1.0, 4.0, "",
+        "Response time of roots and rhizomes above their target (die-back)",
+    ),
+    (
+        :m_shoot, 0.001, "kg", :D, 0.0005, 0.002,
+        "Reijers2021",
+        "Dry mass of a shoot",
+    ),
+    (
+        :Br_max, 1.2, "kg/m^2", :P, 0.5, 2.0, "",
+        "Largest root and rhizome mass",
+    ),
+    (
+        :rs0, 0.5, "-", :M, 0.3, 0.7, "Reijers2021",
+        "Root:shoot ratio without burial",
+    ),
+    (
+        :rs1, 1.0, "-", :M, 0.7, 1.3, "Reijers2021",
+        "Root:shoot ratio at burial rs_d1",
+    ),
+    (
+        :rs2, 2.5, "-", :M, 1.8, 3.2, "Reijers2021",
+        "Root:shoot ratio at burial rs_d2 and above",
+    ),
+    (
+        :rs_d1, 0.26, "m/season", :M, 0.2, 0.26,
+        "Reijers2021",
+        "Burial of the intermediate root:shoot ratio",
+    ),
+    (
+        :rs_d2, 0.52, "m/season", :M, 0.3, 0.52,
+        "Reijers2021",
+        "Burial of the largest root:shoot ratio",
+    ),
+    (
+        :zr_max, 1.5, "m", :M, 0.6, 2.0, "Homberger2024",
+        "Deepest rooted layer",
+    ),
+    (
+        :f_fine, 0.17, "-", :D, 0.1, 0.3,
+        "DeBattisti2020",
+        "Fraction of root mass in fine roots, fitted to the erosion of mature stands",
+    ),
+    (
+        :k_wu, 1.2, "-", :M, 1.0, 1.2, "Wu1979",
+        "Wu-Waldron orientation factor",
+    ),
+    (
+        :k_fb, 0.4, "-", :D, 0.2, 0.6, "Schwarz2013",
+        "Fibre-bundle correction of the Wu-Waldron model",
+    ),
+    (
+        :T_r, 15.0, "MPa", :P, 10.0, 40.0, "",
+        "Tensile strength of roots",
+    ),
+    (
+        :rho_root, 350.0, "kg/m^3", :M, 250.0, 450.0,
+        "WalkerZinnert2022",
+        "Root tissue density",
+    ),
+    (
+        :zr_min_cr, 0.3, "m", :P, 0.2, 0.5, "",
+        "Least depth over which roots are spread for reinforcement",
+    ),
+    (
+        :c_max, 5.0, "kPa", :M, 2.0, 6.0, "Figlus2014",
+        "Largest root reinforcement",
+    ),
+    (
+        :tau0, 2.5, "kPa", :M, 2.0, 3.0, "Erikson2007",
+        "Shear strength of moist bare sand",
+    ),
+    # drag
+    (
+        :a_f, 0.026, "m", :M, 0.013, 0.026,
+        "LaporteFauret2024",
+        "Frontal width of a shoot per unit height",
+    ),
+    (
+        :kappa, 0.5, "-", :P, 0.3, 1.0, "",
+        "Share of frontal area not hidden by overlap",
+    ),
+    (
+        :m_beta, 50.0, "-", :M, 46.0, 76.0, "Walter2012",
+        "Product of Raupach's m and beta for live grass",
+    ),
+]
 
 const MARRAM_TRAIT_NAMES = Tuple(first.(MARRAM_TRAIT_TABLE))
 const MARRAM_TRAIT_INDEX = Dict(row[1] => row for row in MARRAM_TRAIT_TABLE)
@@ -221,15 +354,17 @@ let fields = [:($(row[1])::Float64) for row in MARRAM_TRAIT_TABLE]
     end
 end
 
-function _closest_trait_names(name::Symbol, n::Int=3)
+function _closest_trait_names(name::Symbol, n::Int = 3)
     s = lowercase(String(name))
     score(k) = _edit_distance(s, lowercase(String(k)))
-    return sort(collect(MARRAM_TRAIT_NAMES); by=score)[1:n]
+    return sort(collect(MARRAM_TRAIT_NAMES); by = score)[1:n]
 end
 
 function _unknown_trait(name)
-    return ArgumentError("unknown marram trait :$name; closest names are " *
-                         join((":" * String(c) for c in _closest_trait_names(name)), ", "))
+    return ArgumentError(
+        "unknown marram trait :$name; closest names are " *
+            join((":" * String(c) for c in _closest_trait_names(name)), ", ")
+    )
 end
 
 function MarramTraits(; kwargs...)
@@ -258,17 +393,23 @@ end
 
 function _check_traits(tr::MarramTraits)
     0 < tr.s_h < tr.s_w < tr.s_star < tr.s_fc < 1 ||
-        throw(ArgumentError("marram traits need 0 < s_h < s_w < s_star < s_fc < 1, got " *
-                            "$(tr.s_h), $(tr.s_w), $(tr.s_star), $(tr.s_fc)"))
+        throw(
+        ArgumentError(
+            "marram traits need 0 < s_h < s_w < s_star < s_fc < 1, got " *
+                "$(tr.s_h), $(tr.s_w), $(tr.s_star), $(tr.s_fc)"
+        )
+    )
     1 <= tr.season_start < tr.season_end <= 366 ||
         throw(ArgumentError("marram traits need 1 <= season_start < season_end <= 366"))
     2 * tr.season_ramp <= tr.season_end - tr.season_start + 1 ||
         throw(ArgumentError("marram trait :season_ramp is longer than half the season"))
     0 <= tr.rs_d1 < tr.rs_d2 ||
         throw(ArgumentError("marram traits need 0 <= rs_d1 < rs_d2"))
-    for n in (:burial_c_lo, :burial_c_hi, :burial_window, :N_max, :h_max, :porosity, :Z_r,
-              :D50, :tau_P, :P_seed, :tau_relief, :tau_r_grow, :tau_r_decay, :tau_sm, :d_f,
-              :rho_root, :m_shoot)
+    for n in (
+            :burial_c_lo, :burial_c_hi, :burial_window, :N_max, :h_max, :porosity, :Z_r,
+            :D50, :tau_P, :P_seed, :tau_relief, :tau_r_grow, :tau_r_decay, :tau_sm, :d_f,
+            :rho_root, :m_shoot,
+        )
         getfield(tr, n) > 0 || throw(ArgumentError("marram trait :$n must be positive"))
     end
     return tr
@@ -286,7 +427,7 @@ is `nothing`.
 function marram_traits(file::AbstractString)
     isfile(file) || throw(ConfigurationError("marram traits file not found: $file"))
     d = TOML.parsefile(file)
-    kw = Dict{Symbol,Any}()
+    kw = Dict{Symbol, Any}()
     for (k, v) in d
         entries = v isa AbstractDict ? v : Dict(k => v)
         for (k2, v2) in entries
@@ -323,8 +464,10 @@ end
 A copy of the traits `tr` with the traits `names` set to `values`, the form a sensitivity
 analysis needs.
 """
-function MarramTraits(tr::MarramTraits, names::AbstractVector{Symbol},
-                      values::AbstractVector)
+function MarramTraits(
+        tr::MarramTraits, names::AbstractVector{Symbol},
+        values::AbstractVector
+    )
     length(names) == length(values) ||
         throw(ArgumentError("got $(length(names)) trait names and $(length(values)) values"))
     return MarramTraits(tr; (n => v for (n, v) in zip(names, values))...)
@@ -337,12 +480,14 @@ The traits whose evidence grade is in `evidence`, and the traits named in `add`,
 plausible ranges, as `(name, low, high)` named tuples. Traits whose range is a single value are
 left out.
 """
-function marram_ranges(; evidence=(:P,), add=())
+function marram_ranges(; evidence = (:P,), add = ())
     for n in add
         haskey(MARRAM_TRAIT_INDEX, n) || throw(_unknown_trait(n))
     end
-    return [(; name=r[1], low=r[5], high=r[6])
-            for r in MARRAM_TRAIT_TABLE if (r[4] in evidence || r[1] in add) && r[5] < r[6]]
+    return [
+        (; name = r[1], low = r[5], high = r[6])
+            for r in MARRAM_TRAIT_TABLE if (r[4] in evidence || r[1] in add) && r[5] < r[6]
+    ]
 end
 
 """
@@ -353,13 +498,19 @@ uniformly from its range and the others keep their values in `base`. Draws are i
 so they do not respect correlations that calibration would impose. Checking each draw against
 [`marram_experiment`](@ref) is a way to keep only plausible ones.
 """
-function marram_sample(rng::Random.AbstractRNG, n::Integer; evidence=(:P,), add=(),
-                       base::MarramTraits=MarramTraits())
+function marram_sample(
+        rng::Random.AbstractRNG, n::Integer; evidence = (:P,), add = (),
+        base::MarramTraits = MarramTraits()
+    )
     ranges = marram_ranges(; evidence, add)
     names = [r.name for r in ranges]
-    return [MarramTraits(base, names,
-                         [r.low + (r.high - r.low) * rand(rng) for r in ranges])
-            for _ in 1:n]
+    return [
+        MarramTraits(
+            base, names,
+            [r.low + (r.high - r.low) * rand(rng) for r in ranges]
+        )
+            for _ in 1:n
+    ]
 end
 
 """
@@ -372,14 +523,20 @@ measurements) or `:P` (a prior without a direct measurement); `source` is a key 
 package bibliography.
 """
 function marram_info()
-    return [(; name=r[1], default=r[2], unit=r[3], evidence=r[4], range=(r[5], r[6]),
-             source=r[7], description=r[8]) for r in MARRAM_TRAIT_TABLE]
+    return [
+        (;
+            name = r[1], default = r[2], unit = r[3], evidence = r[4], range = (r[5], r[6]),
+            source = r[7], description = r[8],
+        ) for r in MARRAM_TRAIT_TABLE
+    ]
 end
 function marram_info(name::Symbol)
     haskey(MARRAM_TRAIT_INDEX, name) || throw(_unknown_trait(name))
     r = MARRAM_TRAIT_INDEX[name]
-    return (; name=r[1], default=r[2], unit=r[3], evidence=r[4], range=(r[5], r[6]),
-            source=r[7], description=r[8])
+    return (;
+        name = r[1], default = r[2], unit = r[3], evidence = r[4], range = (r[5], r[6]),
+        source = r[7], description = r[8],
+    )
 end
 
 function Base.show(io::IO, ::MIME"text/plain", tr::MarramTraits)
@@ -404,8 +561,10 @@ end
 # Calendar
 # --------------------------------------------------------------------------------------
 
-const _REFDATE_FORMATS = (Dates.dateformat"yyyy-mm-dd HH:MM:SS",
-                          Dates.dateformat"yyyy-mm-dd HH:MM", Dates.dateformat"yyyy-mm-dd")
+const _REFDATE_FORMATS = (
+    Dates.dateformat"yyyy-mm-dd HH:MM:SS",
+    Dates.dateformat"yyyy-mm-dd HH:MM", Dates.dateformat"yyyy-mm-dd"
+)
 
 """
     model_datetime(p::AeolisParameters, t)
@@ -575,8 +734,10 @@ evapotranspiration `pet` (mm per day), with canopy share `cover`. The balance is
 Rain is added first, and anything above saturation runs off. Losses are then integrated with
 steps that change `s` by at most 0.002, so `s` stays between `s_h` and 1 for any `dt`.
 """
-function bucket_step(s::Real, rain::Real, pet::Real, cover::Real, dt::Real,
-                     tr::MarramTraits; supply::Real=0.0)
+function bucket_step(
+        s::Real, rain::Real, pet::Real, cover::Real, dt::Real,
+        tr::MarramTraits; supply::Real = 0.0
+    )
     nz = tr.porosity * tr.Z_r * 1000            # storage in mm
     s = min(Float64(s) + (max(rain - tr.interception, 0.0) + supply) * dt / nz, 1.0)
     left = Float64(dt)
@@ -807,16 +968,20 @@ decrease once `z_r` grows past the `tr.c_max` saturation depth—yet the depth-i
 shear resistance `c_r * z_r` increases substantially, capturing the stronger total erosion
 resistance of a deeply rooted, accreting foredune.
 """
-function integrated_shear_resistance(cell::MarramCell, tr::MarramTraits=MarramTraits();
-                                     include_bare_sand::Bool=false)
+function integrated_shear_resistance(
+        cell::MarramCell, tr::MarramTraits = MarramTraits();
+        include_bare_sand::Bool = false
+    )
     zr = max(cell.zr, 0.0)
     cr = reinforcement(cell.Br, zr, tr)
     return (include_bare_sand ? cr + tr.tau0 : cr) * zr
 end
 
-function integrated_shear_resistance(cells::AbstractArray{<:MarramCell},
-                                     tr::MarramTraits=MarramTraits();
-                                     include_bare_sand::Bool=false)
+function integrated_shear_resistance(
+        cells::AbstractArray{<:MarramCell},
+        tr::MarramTraits = MarramTraits();
+        include_bare_sand::Bool = false
+    )
     return map(c -> integrated_shear_resistance(c, tr; include_bare_sand), cells)
 end
 
@@ -851,10 +1016,12 @@ function marram_rates(c::MarramCell, f, tr::MarramTraits)
     m_dr = drought_hazard(c.tdry, tr)
     m_in = flood_hazard(c.Dsub, tr)
     u = hasproperty(f, :u) ? f.u : 0.0
-    return (; phi, d, Gb, fW, V, growth, m0, m_sm, m_dr, m_in,
-            mortality=m0 + m_sm + m_dr + m_in, elong=phi * elongation(d, tr),
-            P_eq=pressure_target(d, tr), Br_eq=root_target(c.N, d, tr),
-            cr=reinforcement(c.Br, c.zr, tr), lam=frontal_area(c.N, c.h, u, tr))
+    return (;
+        phi, d, Gb, fW, V, growth, m0, m_sm, m_dr, m_in,
+        mortality = m0 + m_sm + m_dr + m_in, elong = phi * elongation(d, tr),
+        P_eq = pressure_target(d, tr), Br_eq = root_target(c.N, d, tr),
+        cr = reinforcement(c.Br, c.zr, tr), lam = frontal_area(c.N, c.h, u, tr),
+    )
 end
 
 # Exact solution of dN/dt = g N (1 - N/K) - m N over t.
@@ -862,7 +1029,7 @@ function _logistic(N::Float64, g::Float64, m::Float64, K::Float64, t::Float64)
     N <= 0 && return 0.0
     a = g - m
     b = g / K
-    abs(a * t) < 1e-12 && return N / (1 + b * N * t)
+    abs(a * t) < 1.0e-12 && return N / (1 + b * N * t)
     e = exp(a * t)
     return a * N * e / (a + b * N * (e - 1))
 end
@@ -967,8 +1134,10 @@ sol = simulate_marram(MarramCell(; N=5.0, h=0.5), (t, date) -> (; dzb=1.4e-3), t
 sol.N[end]
 ```
 """
-function simulate_marram(cell::MarramCell, forcing, tr::MarramTraits; days::Real,
-                         start::Dates.TimeType=Dates.Date(2020, 1, 1), dt::Real=1.0)
+function simulate_marram(
+        cell::MarramCell, forcing, tr::MarramTraits; days::Real,
+        start::Dates.TimeType = Dates.Date(2020, 1, 1), dt::Real = 1.0
+    )
     days > 0 || throw(ArgumentError("days must be positive, got $days"))
     dt > 0 || throw(ArgumentError("dt must be positive, got $dt"))
     n = ceil(Int, days / dt)
@@ -976,8 +1145,10 @@ function simulate_marram(cell::MarramCell, forcing, tr::MarramTraits; days::Real
     ms(x) = Dates.Millisecond(round(Int64, x * 86_400_000))
     keys_state = fieldnames(MarramCell)
     keys_rate = (:phi, :d, :Gb, :fW, :V, :growth, :mortality, :cr, :lam)
-    out = Dict{Symbol,Vector{Float64}}(k => Vector{Float64}(undef, n + 1)
-                                       for k in (:t, keys_state..., keys_rate...))
+    out = Dict{Symbol, Vector{Float64}}(
+        k => Vector{Float64}(undef, n + 1)
+            for k in (:t, keys_state..., keys_rate...)
+    )
     dates = Vector{Dates.DateTime}(undef, n + 1)
     function record!(i, t, c, f)
         out[:t][i] = t
@@ -989,15 +1160,18 @@ function simulate_marram(cell::MarramCell, forcing, tr::MarramTraits; days::Real
         for k in keys_rate
             out[k][i] = getfield(r, k)
         end
+        return
     end
     c = cell
-    record!(1, 0.0, c, merge(forcing(0.0, t0), (; doy=day_of_year(t0))))
+    record!(1, 0.0, c, merge(forcing(0.0, t0), (; doy = day_of_year(t0))))
     for i in 1:n
         t = (i - 1) * dt
-        f = merge(forcing(t, t0 + ms(t)), (; doy=day_of_year(t0 + ms(t + dt / 2))))
+        f = merge(forcing(t, t0 + ms(t)), (; doy = day_of_year(t0 + ms(t + dt / 2))))
         c = marram_step(c, f, tr, dt)
         record!(i + 1, i * dt, c, f)
     end
-    return (; t=out[:t], date=dates, (k => out[k] for k in keys_state)...,
-            (k => out[k] for k in keys_rate)...)
+    return (;
+        t = out[:t], date = dates, (k => out[k] for k in keys_state)...,
+        (k => out[k] for k in keys_rate)...,
+    )
 end

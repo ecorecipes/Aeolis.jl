@@ -32,13 +32,15 @@ Coastal nourishment intervention adding `thickness` (m) of sand to the bed.
 struct BeachNourishment <: AbstractCoastalAction
     name::Symbol
     thickness::Float64
-    x_range::Union{Nothing,Tuple{Float64,Float64}}
-    mask::Union{Nothing,BitArray}
-    time::Union{Nothing,Float64}
+    x_range::Union{Nothing, Tuple{Float64, Float64}}
+    mask::Union{Nothing, BitArray}
+    time::Union{Nothing, Float64}
     unit_cost::Float64
     fixed_cost::Float64
-    function BeachNourishment(name::Symbol, thickness::Real, x_range, mask, time,
-                              unit_cost::Real, fixed_cost::Real)
+    function BeachNourishment(
+            name::Symbol, thickness::Real, x_range, mask, time,
+            unit_cost::Real, fixed_cost::Real
+        )
         th = Float64(thickness)
         (isfinite(th) && th > 0.0) ||
             throw(ArgumentError("thickness must be finite and positive, got $thickness"))
@@ -69,9 +71,11 @@ struct BeachNourishment <: AbstractCoastalAction
     end
 end
 
-function BeachNourishment(; thickness::Real, x_range=nothing, mask=nothing, time=nothing,
-                          unit_cost::Real=0.0, fixed_cost::Real=0.0,
-                          name::Symbol=:beach_nourishment)
+function BeachNourishment(;
+        thickness::Real, x_range = nothing, mask = nothing, time = nothing,
+        unit_cost::Real = 0.0, fixed_cost::Real = 0.0,
+        name::Symbol = :beach_nourishment
+    )
     return BeachNourishment(name, thickness, x_range, mask, time, unit_cost, fixed_cost)
 end
 
@@ -89,13 +93,15 @@ Sand-fence installation intervention enabling `process_fences = true` with fence
 struct SandFenceAction <: AbstractCoastalAction
     name::Symbol
     height::Float64
-    x_positions::Union{Nothing,Vector{Float64}}
-    x_range::Union{Nothing,Tuple{Float64,Float64}}
-    mask::Union{Nothing,BitArray}
+    x_positions::Union{Nothing, Vector{Float64}}
+    x_range::Union{Nothing, Tuple{Float64, Float64}}
+    mask::Union{Nothing, BitArray}
     unit_cost::Float64
     fixed_cost::Float64
-    function SandFenceAction(name::Symbol, height::Real, x_positions, x_range, mask,
-                             unit_cost::Real, fixed_cost::Real)
+    function SandFenceAction(
+            name::Symbol, height::Real, x_positions, x_range, mask,
+            unit_cost::Real, fixed_cost::Real
+        )
         h = Float64(height)
         (isfinite(h) && 0.1 <= h <= 1.5) ||
             throw(ArgumentError("sand fence height must lie in [0.1, 1.5] m, got $height"))
@@ -126,9 +132,11 @@ struct SandFenceAction <: AbstractCoastalAction
     end
 end
 
-function SandFenceAction(; height::Real=1.0, x_positions=nothing, x_range=nothing,
-                         mask=nothing, unit_cost::Real=0.0, fixed_cost::Real=0.0,
-                         name::Symbol=:sand_fence)
+function SandFenceAction(;
+        height::Real = 1.0, x_positions = nothing, x_range = nothing,
+        mask = nothing, unit_cost::Real = 0.0, fixed_cost::Real = 0.0,
+        name::Symbol = :sand_fence
+    )
     return SandFenceAction(name, height, x_positions, x_range, mask, unit_cost, fixed_cost)
 end
 
@@ -149,16 +157,18 @@ targeted cells (`x_range`, `mask`, or the full domain).
 struct VegetationPlanting <: AbstractCoastalAction
     name::Symbol
     cover::Float64
-    x_range::Union{Nothing,Tuple{Float64,Float64}}
-    mask::Union{Nothing,BitArray}
-    veg_model::Union{Nothing,Symbol}
-    traits::Union{Nothing,MarramTraits}
+    x_range::Union{Nothing, Tuple{Float64, Float64}}
+    mask::Union{Nothing, BitArray}
+    veg_model::Union{Nothing, Symbol}
+    traits::Union{Nothing, MarramTraits}
     unit_cost::Float64
     fixed_cost::Float64
-    function VegetationPlanting(name::Symbol, cover::Real, x_range, mask,
-                                veg_model::Union{Nothing,Symbol},
-                                traits::Union{Nothing,MarramTraits},
-                                unit_cost::Real, fixed_cost::Real)
+    function VegetationPlanting(
+            name::Symbol, cover::Real, x_range, mask,
+            veg_model::Union{Nothing, Symbol},
+            traits::Union{Nothing, MarramTraits},
+            unit_cost::Real, fixed_cost::Real
+        )
         cv = Float64(cover)
         (isfinite(cv) && 0.0 < cv <= 1.0) ||
             throw(ArgumentError("vegetation cover must lie in (0, 1], got $cover"))
@@ -185,13 +195,17 @@ struct VegetationPlanting <: AbstractCoastalAction
     end
 end
 
-function VegetationPlanting(; cover::Real=0.5, x_range=nothing, mask=nothing,
-                            veg_model::Union{Nothing,Symbol}=nothing,
-                            traits::Union{Nothing,MarramTraits}=nothing,
-                            unit_cost::Real=0.0, fixed_cost::Real=0.0,
-                            name::Symbol=:vegetation_planting)
-    return VegetationPlanting(name, cover, x_range, mask, veg_model, traits, unit_cost,
-                              fixed_cost)
+function VegetationPlanting(;
+        cover::Real = 0.5, x_range = nothing, mask = nothing,
+        veg_model::Union{Nothing, Symbol} = nothing,
+        traits::Union{Nothing, MarramTraits} = nothing,
+        unit_cost::Real = 0.0, fixed_cost::Real = 0.0,
+        name::Symbol = :vegetation_planting
+    )
+    return VegetationPlanting(
+        name, cover, x_range, mask, veg_model, traits, unit_cost,
+        fixed_cost
+    )
 end
 
 """
@@ -207,9 +221,11 @@ struct CoastalManagementAction <: AbstractCoastalAction
     name::Symbol
     actions::Vector{AbstractCoastalAction}
     fixed_cost::Float64
-    function CoastalManagementAction(name::Symbol,
-                                     actions::AbstractVector{<:AbstractCoastalAction},
-                                     fixed_cost::Real)
+    function CoastalManagementAction(
+            name::Symbol,
+            actions::AbstractVector{<:AbstractCoastalAction},
+            fixed_cost::Real
+        )
         fc = Float64(fixed_cost)
         (isfinite(fc) && fc >= 0.0) ||
             throw(ArgumentError("fixed_cost must be finite and nonnegative, got $fixed_cost"))
@@ -217,14 +233,18 @@ struct CoastalManagementAction <: AbstractCoastalAction
     end
 end
 
-function CoastalManagementAction(name::Symbol,
-                                 actions::AbstractVector{<:AbstractCoastalAction};
-                                 fixed_cost::Real=0.0)
+function CoastalManagementAction(
+        name::Symbol,
+        actions::AbstractVector{<:AbstractCoastalAction};
+        fixed_cost::Real = 0.0
+    )
     return CoastalManagementAction(name, actions, fixed_cost)
 end
 
-function CoastalManagementAction(actions::AbstractVector{<:AbstractCoastalAction};
-                                 name::Symbol=:coastal_management, fixed_cost::Real=0.0)
+function CoastalManagementAction(
+        actions::AbstractVector{<:AbstractCoastalAction};
+        name::Symbol = :coastal_management, fixed_cost::Real = 0.0
+    )
     return CoastalManagementAction(name, actions, fixed_cost)
 end
 
@@ -236,10 +256,10 @@ An [`AeolisProblem`](@ref) annotated with coastal management cost. Returned by
 `EcologicalInterfaces.outcome` records `management_cost` alongside all standard
 [`AeolisSolution`](@ref) geomorphological and vegetation outcomes.
 """
-struct ManagedAeolisProblem{P<:AeolisProblem}
+struct ManagedAeolisProblem{P <: AeolisProblem}
     prob::P
     management_cost::Float64
-    function ManagedAeolisProblem(prob::P, management_cost::Real) where {P<:AeolisProblem}
+    function ManagedAeolisProblem(prob::P, management_cost::Real) where {P <: AeolisProblem}
         mc = Float64(management_cost)
         (isfinite(mc) && mc >= 0.0) ||
             throw(ArgumentError("management_cost must be finite and nonnegative, got $management_cost"))
@@ -247,9 +267,11 @@ struct ManagedAeolisProblem{P<:AeolisProblem}
     end
 end
 
-function ManagedAeolisProblem(prob::AeolisProblem; management_cost::Real=0.0)
-    return ManagedAeolisProblem(prob,
-                                management_cost)
+function ManagedAeolisProblem(prob::AeolisProblem; management_cost::Real = 0.0)
+    return ManagedAeolisProblem(
+        prob,
+        management_cost
+    )
 end
 
 # ─── DecisionAnalysis weak-dependency extension entry points ──────────────────
@@ -274,12 +296,16 @@ for coastal dune management outcomes:
 
 Pass `fn = o -> ...` for a custom scalar utility. Requires `using DecisionAnalysis`.
 """
-function aeolis_utility(; metric::Symbol=:dune_volume, benefit_weight::Real=1.0,
-                        erosion_penalty::Real=0.0, vegetation_weight::Real=0.0,
-                        cost_weight::Real=1.0, fn=nothing)
+function aeolis_utility(;
+        metric::Symbol = :dune_volume, benefit_weight::Real = 1.0,
+        erosion_penalty::Real = 0.0, vegetation_weight::Real = 0.0,
+        cost_weight::Real = 1.0, fn = nothing
+    )
     ext = _require_da_ext(:aeolis_utility)
-    return ext._aeolis_utility(; metric, benefit_weight, erosion_penalty, vegetation_weight,
-                               cost_weight, fn)
+    return ext._aeolis_utility(;
+        metric, benefit_weight, erosion_penalty, vegetation_weight,
+        cost_weight, fn
+    )
 end
 
 """
@@ -293,17 +319,21 @@ Build a `DecisionAnalysis.DecisionProblem` for an [`AeolisProblem`](@ref) or
 management `actions` and uncertain parameter/forcing `draws` with seeded common random
 numbers (CRN). Requires `using DecisionAnalysis`.
 """
-function aeolis_decision_problem(prob, actions, draws; utility=nothing,
-                                 metric::Symbol=:dune_volume, benefit_weight::Real=1.0,
-                                 erosion_penalty::Real=0.0, vegetation_weight::Real=0.0,
-                                 cost_weight::Real=1.0, replicates::Integer=1,
-                                 seed::Integer=1, baseline=nothing, feasible=nothing,
-                                 belief=nothing)
+function aeolis_decision_problem(
+        prob, actions, draws; utility = nothing,
+        metric::Symbol = :dune_volume, benefit_weight::Real = 1.0,
+        erosion_penalty::Real = 0.0, vegetation_weight::Real = 0.0,
+        cost_weight::Real = 1.0, replicates::Integer = 1,
+        seed::Integer = 1, baseline = nothing, feasible = nothing,
+        belief = nothing
+    )
     ext = _require_da_ext(:aeolis_decision_problem)
-    return ext._aeolis_decision_problem(prob, actions, draws; utility, metric,
-                                        benefit_weight, erosion_penalty, vegetation_weight,
-                                        cost_weight, replicates, seed, baseline, feasible,
-                                        belief)
+    return ext._aeolis_decision_problem(
+        prob, actions, draws; utility, metric,
+        benefit_weight, erosion_penalty, vegetation_weight,
+        cost_weight, replicates, seed, baseline, feasible,
+        belief
+    )
 end
 
 """
@@ -318,8 +348,10 @@ Supports `DecisionAnalysis.simulate_study`, exact Gaussian
 `DecisionAnalysis.study_loglikelihood`, and `DecisionAnalysis.SummaryStatistics` for EVSI.
 Requires `using DecisionAnalysis`.
 """
-function aeolis_monitoring_study(prob; metric::Symbol=:dune_volume, sd::Real=1.0,
-                                 n::Integer=1, alg=nothing)
+function aeolis_monitoring_study(
+        prob; metric::Symbol = :dune_volume, sd::Real = 1.0,
+        n::Integer = 1, alg = nothing
+    )
     ext = _require_da_ext(:aeolis_monitoring_study)
     return ext._aeolis_monitoring_study(prob; metric, sd, n, alg)
 end

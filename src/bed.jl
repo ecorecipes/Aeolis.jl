@@ -21,9 +21,10 @@ function initialize_bed!(s::AeolisState, m::AeolisModel)
     if p.bedcomp_file !== nothing && p.supply_file !== nothing
         throw(ConfigurationError("bedcomp_file and supply_file cannot both be set"))
     end
+    bedcomp = m.bedcomp
     if p.supply_file !== nothing
         s.mass .= 0
-    elseif m.bedcomp === nothing
+    elseif bedcomp === nothing
         gd = m.grain_dist
         if size(gd, 1) > 1 && size(gd, 1) != nl
             throw(ConfigurationError("grain_dist has $(size(gd, 1)) rows; one per layer ($nl) is needed"))
@@ -33,11 +34,11 @@ function initialize_bed!(s::AeolisState, m::AeolisModel)
             gs = gs ./ sum(gs)
             for j in 1:nf
                 @views s.mass[:, :, i, j] .= p.rhog * (1.0 - p.porosity) .*
-                                             s.thlyr[:, :, i] .* gs[j]
+                    s.thlyr[:, :, i] .* gs[j]
             end
         end
     else
-        s.mass .= m.bedcomp
+        s.mass .= bedcomp
     end
     if p.threshold_file !== nothing
         th = _as_grid(eltype(s.zb), p.threshold_file, m.nx + 1, m.ny + 1, :threshold_file)
@@ -59,12 +60,12 @@ function mixtoplayer!(s::AeolisState, m::AeolisModel)
     p.process_mixtoplayer || return s
     nl, nf = m.nl, m.nf
     DOD = p.facDOD .* s.Hsmix
-    th = dropdims(sum(s.thlyr; dims=3); dims=3)
+    th = dropdims(sum(s.thlyr; dims = 3); dims = 3)
     f = ones(size(DOD))
     for k in eachindex(DOD)
         DOD[k] > 0 && (f[k] = min(1.0, th[k] / DOD[k]))
     end
-    cth = cumsum(s.thlyr; dims=3)
+    cth = cumsum(s.thlyr; dims = 3)
     ix = falses(size(s.mass))
     for l in 1:nl, j in axes(DOD, 2), i in axes(DOD, 1), q in 1:nf
         ix[i, j, l, q] = (cth[i, j, l] <= DOD[i, j]) && (DOD[i, j] > 0)
@@ -83,7 +84,7 @@ function mixtoplayer!(s::AeolisState, m::AeolisModel)
             for l in 1:nl
                 if ix[i, j, l, q]
                     s.mass[i, j, l, q] = mean1 * f[i, j] +
-                                         s.mass[i, j, l, q] * (1 - f[i, j])
+                        s.mass[i, j, l, q] * (1 - f[i, j])
                 end
             end
         end
@@ -119,9 +120,10 @@ the bed level by the net deposition (AeoLiS `bed.update`). Like AeoLiS this may 
 function update_bed!(s::AeolisState, m::AeolisModel)
     p = m.p
     nx, ny, nl, nf = m.nx, m.ny, m.nl, m.nf
-    if m.supply !== nothing
+    supply = m.supply
+    if supply !== nothing
         @views s.mass[:, :, 1, 1] .-= s.pickup[:, :, 1]
-        @views s.mass[:, :, 1, 1] .+= m.supply .* m.dt_opt
+        @views s.mass[:, :, 1, 1] .+= supply .* m.dt_opt
         if p.process_tide
             for k in CartesianIndices(s.zb)
                 s.zb[k] < s.zs[k] && (s.mass[k, 1, 1] = 0)
@@ -131,7 +133,7 @@ function update_bed!(s::AeolisState, m::AeolisModel)
     end
     ncell = (nx + 1) * (ny + 1)
     pickup = reshape(s.pickup, ncell, nf)            # a view: changes reach s.pickup
-    dm = repeat(-sum(pickup; dims=2), 1, nf)
+    dm = repeat(-sum(pickup; dims = 2), 1, nf)
     ix_ero = dm[:, 1] .< 0
     ix_dep = dm[:, 1] .> 0
     mm = copy(reshape(s.mass, ncell, nl, nf))
@@ -140,13 +142,14 @@ function update_bed!(s::AeolisState, m::AeolisModel)
     @views mm[:, 1, :] .-= pickup
     _arrange_layers!(mm, dm, d, nl, ix_ero, ix_dep)
     gd = m.grain_dist
+    bedcomp = m.bedcomp
     if size(gd, 1) > 1
         g = gd[end, :] ./ sum(gd[end, :])
         for c in findall(ix_ero), q in 1:nf
             mm[c, nl, q] -= dm[c, q] * g[q]
         end
-    elseif m.bedcomp !== nothing
-        bc = reshape(m.bedcomp, ncell, nl, nf)
+    elseif bedcomp !== nothing
+        bc = reshape(bedcomp, ncell, nl, nf)
         for c in findall(ix_ero)
             b = bc[c, nl, :]
             sb = sum(b)
@@ -182,7 +185,7 @@ function _prevent_negative_mass!(mm, dm, pickup)
     ix_dep = dm[:, 1] .> 0
     ero = max.(0.0, pickup)
     dep = -min.(0.0, pickup)
-    erog = sum(ero; dims=2)
+    erog = sum(ero; dims = 2)
     ix = ix_dep .& (erog[:, 1] .> 0)
     if any(ix)
         d = normalize_along(dep, 2)
@@ -193,7 +196,7 @@ function _prevent_negative_mass!(mm, dm, pickup)
             mm[c, 1, :] .-= ero[c, :] .- ddep
         end
     end
-    mx = sum(mm[:, 1, :]; dims=2)
+    mx = sum(mm[:, 1, :]; dims = 2)
     n = [_floordiv(dm[c, 1], mx[c, 1]) for c in 1:ncell]
     if any(>(0), n)
         d = normalize_along(pickup, 2)

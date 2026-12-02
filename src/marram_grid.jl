@@ -15,14 +15,16 @@ Set up marram grass on the grid:
 - root-zone moisture at field capacity, no soil-biota pressure;
 - a colonisation threshold for every cell, from the model's random number generator.
 """
-function initialize_marram!(s::AeolisState, m::AeolisModel;
-                            traits::Union{Nothing,MarramTraits}=nothing)
+function initialize_marram!(
+        s::AeolisState, m::AeolisModel;
+        traits::Union{Nothing, MarramTraits} = nothing
+    )
     p = m.p
     tr = traits === nothing ? marram_traits(p) : traits
     w = p.veg_water_file
     rain = w === nothing ? nothing : CircularSeries(w[:, 1], w[:, 2])
     pet = w === nothing ? nothing : CircularSeries(w[:, 1], w[:, 3])
-    m.veg = (; traits=tr, rain, pet)
+    m.veg = (; traits = tr, rain, pet)
     frac = clamp.(s.rhoveg, 0, 1)
     @. s.veg_N = ifelse(frac * tr.N_max >= tr.N_min, frac * tr.N_max, 0.0)
     for k in eachindex(s.veg_N)
@@ -46,7 +48,10 @@ function initialize_marram!(s::AeolisState, m::AeolisModel;
     return s
 end
 
-_is_transect(m::AeolisModel) = ndims(m.p.xgrid_file) == 1
+function _is_transect(m::AeolisModel)
+    xg = m.p.xgrid_file
+    return xg !== nothing && ndims(xg) == 1
+end
 
 # New colonisation thresholds where `mask`: exponential draws, or 1 (the expected value) when
 # `veg_random` is off. A transect draws one value per column, so its three rows stay equal.
@@ -123,12 +128,14 @@ function marram_update!(s::AeolisState, m::AeolisModel, t::Real)
     rain = m.veg.rain === nothing ? nothing : m.veg.rain(tmid)
     pet = m.veg.pet === nothing ? 0.0 : m.veg.pet(tmid)
     for k in eachindex(s.veg_N)
-        c = MarramCell(s.veg_N[k], s.hveg[k], s.veg_Br[k], s.veg_zr[k], s.veg_s[k],
-                       s.veg_P[k], s.veg_Dsub[k], s.veg_tdry[k], s.veg_zdot[k])
+        c = MarramCell(
+            s.veg_N[k], s.hveg[k], s.veg_Br[k], s.veg_zr[k], s.veg_s[k],
+            s.veg_P[k], s.veg_Dsub[k], s.veg_tdry[k], s.veg_zdot[k]
+        )
         dzb = (s.zb[k] - s.veg_zbref[k]) / days
         wet = s.veg_wet[k] / interval
-        f = rain === nothing ? (; doy, dzb, u=s.uw[k], submerged=wet) :
-            (; doy, dzb, u=s.uw[k], submerged=wet, rain, pet)
+        f = rain === nothing ? (; doy, dzb, u = s.uw[k], submerged = wet) :
+            (; doy, dzb, u = s.uw[k], submerged = wet, rain, pet)
         c = marram_step(c, f, tr, days)
         sw = c.s
         if p.process_groundwater && s.zb[k] - s.gw[k] < tr.Z_r + 1
@@ -147,8 +154,10 @@ function marram_update!(s::AeolisState, m::AeolisModel, t::Real)
         s.veg_Dsub[k] = c.Dsub
         s.veg_tdry[k] = c.tdry
         s.veg_zdot[k] = c.zdot
-        r = marram_rates(MarramCell(N, h, c.Br, c.zr, sw, c.P, c.Dsub, c.tdry, c.zdot), f,
-                         tr)
+        r = marram_rates(
+            MarramCell(N, h, c.Br, c.zr, sw, c.P, c.Dsub, c.tdry, c.zdot), f,
+            tr
+        )
         s.veg_Gb[k] = r.Gb
         s.veg_fW[k] = r.fW
         s.veg_V[k] = r.V

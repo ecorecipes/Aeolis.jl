@@ -36,8 +36,12 @@ function _effective_z0(z0)
     z0 isa Real && return Float64(z0)
     v = [Float64(z) for z in z0 if isfinite(z) && z > 0]
     isempty(v) &&
-        throw(ConfigurationError("the roughness length z0 is nowhere positive; the " *
-                                 "spectral shear (method_shear = :fft) needs a positive z0"))
+        throw(
+        ConfigurationError(
+            "the roughness length z0 is nowhere positive; the " *
+                "spectral shear (method_shear = :fft) needs a positive z0"
+        )
+    )
     allequal(v) && return v[1]
     return exp(mean(log, v))
 end
@@ -55,10 +59,14 @@ function _computational_grid!(sh, x::AbstractMatrix, y::AbstractMatrix, udir::Re
     bL = zeros(4)
     mW = mL = 0.0
     for i in 1:4
-        mW, bW[i] = linear_fit([xc[i], xc[i] - sin(deg2rad(udir))],
-                               [yc[i], yc[i] - cos(deg2rad(udir))])
-        mL, bL[i] = linear_fit([xc[i], xc[i] - sin(deg2rad(udir - 90.0))],
-                               [yc[i], yc[i] - cos(deg2rad(udir - 90.0))])
+        mW, bW[i] = linear_fit(
+            [xc[i], xc[i] - sin(deg2rad(udir))],
+            [yc[i], yc[i] - cos(deg2rad(udir))]
+        )
+        mL, bL[i] = linear_fit(
+            [xc[i], xc[i] - sin(deg2rad(udir - 90.0))],
+            [yc[i], yc[i] - cos(deg2rad(udir - 90.0))]
+        )
     end
     W = abs(max_diff(bW)) / sqrt(mW^2 + 1) + sh.buffer_width * 2
     L = abs(max_diff(bL)) / sqrt(mL^2 + 1) + sh.buffer_width * 2
@@ -76,11 +84,11 @@ function _shear_interpolate(sh, x, y, z, xi, yi, fill)
     angle = rad2deg(atan(dy / dx))
     (dx <= 0 && dy <= 0) && (angle += 180.0)
     o = (sh.x0, sh.y0)
-    x, y = rotate(x, y, angle; origin=o)
-    xi, yi = rotate(xi, yi, angle; origin=o)
+    x, y = rotate(x, y, angle; origin = o)
+    xi, yi = rotate(xi, yi, angle; origin = o)
     if !issorted(y[1, :]) && !issorted(x[:, 1])
-        x, y = rotate(x, y, 180.0; origin=o)
-        xi, yi = rotate(xi, yi, 180.0; origin=o)
+        x, y = rotate(x, y, 180.0; origin = o)
+        xi, yi = rotate(xi, yi, 180.0; origin = o)
     end
     w = max(size(x)...)
     # first row of the padded x-coordinates (pad along y, then along x)
@@ -95,7 +103,10 @@ function _shear_interpolate(sh, x, y, z, xi, yi, fill)
     return _padded_interp(xg, yg, z, w, xi, yi, fill)
 end
 
-function _padded_interp(xg, yg, z, w, xq, yq, fill)
+function _padded_interp(
+        xg::AbstractVector, yg::AbstractVector, z::AbstractMatrix,
+        w::Integer, xq::AbstractArray, yq::AbstractArray, fill::Real,
+    )
     nx, ny = size(z)
     nxg, nyg = length(xg), length(yg)
     out = similar(xq, Float64)
@@ -111,7 +122,7 @@ function _padded_interp(xg, yg, z, w, xq, yq, fill)
         tx = (x - xg[i]) / (xg[i + 1] - xg[i])
         ty = (y - yg[j]) / (yg[j + 1] - yg[j])
         out[k] = zz(i, j) * (1 - tx) * (1 - ty) + zz(i, j + 1) * (1 - tx) * ty +
-                 zz(i + 1, j) * tx * (1 - ty) + zz(i + 1, j + 1) * tx * ty
+            zz(i + 1, j) * tx * (1 - ty) + zz(i + 1, j + 1) * tx * ty
     end
     return out
 end
@@ -123,22 +134,26 @@ end
 The shear stress components over the bed `z` and the height of the separation bubble, on the
 input grid (AeoLiS `WindShear.__call__`). Returns `(taux, tauy, hsep)`.
 """
-function wind_shear!(sh::WindShear, x, y, z, taux, tauy, u0, udir, separation, c, mu_b,
-                     taus0, taun0, sep_filter_iterations, zsep_y_filter)
+function wind_shear!(
+        sh::WindShear, x, y, z, taux, tauy, u0, udir, separation, c, mu_b,
+        taus0, taun0, sep_filter_iterations, zsep_y_filter
+    )
     u_angle = 270.0 - udir
     xi, yi = _computational_grid!(sh, x, y, udir)
     o = (sh.x0, sh.y0)
-    gcx, gcy = rotate(xi, yi, -u_angle; origin=o)
+    gcx, gcy = rotate(xi, yi, -u_angle; origin = o)
     gcz = _shear_interpolate(sh, x, y, z, gcx, gcy, 0.0)
     gctx = fill(Float64(taus0), size(gcx))
     gcty = fill(Float64(taun0), size(gcx))
-    gcx, gcy = rotate(gcx, gcy, u_angle; origin=o)
-    gix, giy = rotate(x, y, u_angle; origin=o)
+    gcx, gcy = rotate(gcx, gcy, u_angle; origin = o)
+    gix, giy = rotate(x, y, u_angle; origin = o)
     gctx, gcty = rotate(gctx, gcty, u_angle)
     z_origin = gcz
     if separation
-        zsep = _separation(gcx, gcz, sh.dx, sum(gctx), c, mu_b, sep_filter_iterations,
-                           zsep_y_filter)
+        zsep = _separation(
+            gcx, gcz, sh.dx, sum(gctx), c, mu_b, sep_filter_iterations,
+            zsep_y_filter
+        )
         z_origin = copy(gcz)
         gcz = max.(gcz, zsep)
     end
@@ -161,13 +176,13 @@ function wind_shear!(sh::WindShear, x, y, z, taux, tauy, u0, udir, separation, c
         gctx .*= f
         gcty .*= f
     end
-    gcx, gcy = rotate(gcx, gcy, -u_angle; origin=o)
-    gix, giy = rotate(gix, giy, -u_angle; origin=o)
+    gcx, gcy = rotate(gcx, gcy, -u_angle; origin = o)
+    gix, giy = rotate(gix, giy, -u_angle; origin = o)
     gctx, gcty = rotate(gctx, gcty, -u_angle)
     tx = _shear_interpolate(sh, gcx, gcy, gctx, gix, giy, taus0)
     ty = _shear_interpolate(sh, gcx, gcy, gcty, gix, giy, taun0)
     hsep = separation ? _shear_interpolate(sh, gcx, gcy, hsepc, gix, giy, 0.0) :
-           zeros(size(x))
+        zeros(size(x))
     return tx, ty, hsep
 end
 
@@ -233,8 +248,10 @@ _py(i::Int, n::Int) = i < 0 ? i + n : i
 # Separation bubble on the wind-aligned computational grid (AeoLiS `WindShear.separation`).
 # Rows of the Python grid are columns here; indices below are 0-based as in AeoLiS and
 # converted with `+ 1` at each access.
-function _separation(x::AbstractMatrix, z::AbstractMatrix, dx, sumtaux, c, mu_b,
-                     filter_iterations, y_filter)
+function _separation(
+        x::AbstractMatrix, z::AbstractMatrix, dx, sumtaux, c, mu_b,
+        filter_iterations, y_filter
+    )
     nxc, nyc = size(z)
     Z(i, j) = z[_py(i, nxc) + 1, j + 1]
     dzx = zeros(nxc, nyc)
@@ -269,7 +286,7 @@ function _separation(x::AbstractMatrix, z::AbstractMatrix, dx, sumtaux, c, mu_b,
         i_max = min(i + trunc(Int, ls / dx) + 1, nxc - 1)
         for k in i:(i_max - 1)
             xs = idir == 1 ? x[k + 1, j + 1] - x[i + 1, j + 1] :
-                 -(x[k + 1, j + 1] - x[i + 1, j + 1])
+                -(x[k + 1, j + 1] - x[i + 1, j + 1])
             zsep_new[k + 1, j + 1] = a3 * xs^3 + a2 * xs^2 + dzdx0 * xs + Z(i, j)
         end
         for k in 1:nxc
@@ -293,7 +310,7 @@ function _separation(x::AbstractMatrix, z::AbstractMatrix, dx, sumtaux, c, mu_b,
             i_max1 = min(i + idir * trunc(Int, ls / dx), nxc - 1)
             for k in i:(i_max1 - 1)
                 xs = idir == 1 ? x[k + 1, j + 1] - x[i + 1, j + 1] :
-                     -(x[k + 1, j + 1] - x[i + 1, j + 1])
+                    -(x[k + 1, j + 1] - x[i + 1, j + 1])
                 zsep_new[k + 1, j + 1] = a3 * xs^3 + a2 * xs^2 + dzdx1 * xs + zb1
             end
             for k in 1:nxc

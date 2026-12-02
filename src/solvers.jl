@@ -57,8 +57,10 @@ With `steady = true` it is AeoLiS's `solve_steadystate` (`solver = steadystate` 
 `scheme = crank_nicolson`): the same upwind matrix without the time derivative, giving the
 concentration in equilibrium with the current wind and bed; `alpha` is then ignored.
 """
-function solve_trunk(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, beta::Real,
-                     linsolve; steady::Bool=false)
+function solve_trunk(
+        s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, beta::Real,
+        linsolve; steady::Bool = false
+    )
     p = m.p
     l = m.prev
     nxp, nyp = m.nx + 1, m.ny + 1
@@ -110,7 +112,7 @@ function solve_trunk(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, beta
             sgn = zeros(nxp, nyp)
         end
         A0 = steady ? sgs .* Cs .+ sgn .* Cn .+ Ti :
-             1 .+ (sgs .* Cs .+ sgn .* Cn .+ Ti) .* alpha
+            1 .+ (sgs .* Cs .+ sgn .* Cn .+ Ti) .* alpha
         Apx = Cn_min .* alpha .* (1 .- ixn)
         Ap1 = Cs_min .* alpha .* (1 .- ixs)
         Amx = -Cn_plus .* alpha .* ixn
@@ -138,8 +140,12 @@ function solve_trunk(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, beta
             Ap2[1, :] .= s.ds[2, :] ./ s.ds[3, :]
             Ap1[1, :] .= -1 .- s.ds[2, :] ./ s.ds[3, :]
         else
-            throw(UnsupportedOptionError(:boundary_offshore, bo,
-                                         "the $(steady ? "steadystate" : "trunk") solver supports flux, constant, uniform and gradient offshore boundaries"))
+            throw(
+                UnsupportedOptionError(
+                    :boundary_offshore, bo,
+                    "the $(steady ? "steadystate" : "trunk") solver supports flux, constant, uniform and gradient offshore boundaries"
+                )
+            )
         end
         bn = p.boundary_onshore
         if bn == :flux || bo == :noflux   # AeoLiS tests the offshore setting here
@@ -155,8 +161,12 @@ function solve_trunk(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, beta
             Am2[end, :] .= s.ds[end - 1, :] ./ s.ds[end - 2, :]
             Am1[end, :] .= -1 .- s.ds[end - 1, :] ./ s.ds[end - 2, :]
         else
-            throw(UnsupportedOptionError(:boundary_onshore, bn,
-                                         "a cross-shore circular boundary is not implemented in the trunk solver"))
+            throw(
+                UnsupportedOptionError(
+                    :boundary_onshore, bn,
+                    "a cross-shore circular boundary is not implemented in the trunk solver"
+                )
+            )
         end
         bl = p.boundary_lateral
         if bl == :constant
@@ -168,16 +178,24 @@ function solve_trunk(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, beta
                 Am1[:, c] .= 0
             end
         elseif bl != :circular
-            throw(UnsupportedOptionError(:boundary_lateral, bl,
-                                         "only circular and constant lateral boundaries are implemented in the trunk solver"))
+            throw(
+                UnsupportedOptionError(
+                    :boundary_lateral, bl,
+                    "only circular and constant lateral boundaries are implemented in the trunk solver"
+                )
+            )
         end
         n = nxp * nyp
         j = nxp
         ny = m.ny
-        A = diags((vec(Apx)[1:j], vec(Amx)[(j + 1):end], vec(Am2)[3:end], vec(Am1)[2:end],
-                   vec(A0), vec(Ap1)[1:(end - 1)], vec(Ap2)[1:(end - 2)],
-                   vec(Apx)[(j + 1):end], vec(Amx)[1:j]),
-                  (-j * ny, -j, -2, -1, 0, 1, 2, j, j * ny), n)
+        A = diags(
+            (
+                vec(Apx)[1:j], vec(Amx)[(j + 1):end], vec(Am2)[3:end], vec(Am1)[2:end],
+                vec(A0), vec(Ap1)[1:(end - 1)], vec(Ap2)[1:(end - 2)],
+                vec(Apx)[(j + 1):end], vec(Amx)[1:j],
+            ),
+            (-j * ny, -j, -2, -1, 0, 1, 2, j, j * ny), n
+        )
         renormalize_weights!(w, i)
         cache = nothing
         Ct_i = zeros(n)
@@ -196,26 +214,26 @@ function solve_trunk(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, beta
             I = 2:(nxp - 1)
             y_im = zeros(nxp, nyp)
             @views y_im[I, :] .= (w[I, :, i] .* s.Cuf[I, :, i] .* Ti) .* (1 .- S[I, :]) .+
-                                 (w[I, :, i] .* s.Cu[I, :, i] .* Ti) .* S[I, :]
+                (w[I, :, i] .* s.Cu[I, :, i] .* Ti) .* S[I, :]
             if steady
                 y_i = y_im
             else
                 y_ex = zeros(nxp, nyp)
                 lC = view(l.Ct, :, :, i)
                 @views y_ex[I, :] .= (l.w[I, :, i] .* l.Cuf[I, :, i] .* Ti) .*
-                                     (1 .- S[I, :]) .+
-                                     (l.w[I, :, i] .* l.Cu[I, :, i] .* Ti) .* S[I, :] .-
-                                     (sgs[I, :] .* Cs[I, :] .+ sgn[I, :] .* Cn[I, :] .+ Ti) .*
-                                     lC[I, :] .+
-                                     ixs[I, :] .* Cs_plus[I, :] .* lC[1:(end - 2), :] .-
-                                     (1 .- ixs[I, :]) .* Cs_min[I, :] .* lC[3:end, :] .+
-                                     ixn[I, :] .* Cn_plus[I, :] .*
-                                     circshift(lC[I, :], (0, 1)) .-
-                                     (1 .- ixn[I, :]) .* Cn_min[I, :] .*
-                                     circshift(lC[I, :], (0, -1))
+                    (1 .- S[I, :]) .+
+                    (l.w[I, :, i] .* l.Cu[I, :, i] .* Ti) .* S[I, :] .-
+                    (sgs[I, :] .* Cs[I, :] .+ sgn[I, :] .* Cn[I, :] .+ Ti) .*
+                    lC[I, :] .+
+                    ixs[I, :] .* Cs_plus[I, :] .* lC[1:(end - 2), :] .-
+                    (1 .- ixs[I, :]) .* Cs_min[I, :] .* lC[3:end, :] .+
+                    ixn[I, :] .* Cn_plus[I, :] .*
+                    circshift(lC[I, :], (0, 1)) .-
+                    (1 .- ixn[I, :]) .* Cn_min[I, :] .*
+                    circshift(lC[I, :], (0, -1))
                 y_i = zeros(nxp, nyp)
                 @views y_i[I, :] .= lC[I, :] .+ alpha .* y_im[I, :] .+
-                                    (1 - alpha) .* y_ex[I, :]
+                    (1 - alpha) .* y_ex[I, :]
             end
             bo == :flux && (y_i[1, :] .= p.offshore_flux .* s.Cu0[1, :, i])
             bn == :flux && (y_i[end, :] .= p.onshore_flux .* s.Cu0[end, :, i])
@@ -246,10 +264,10 @@ function solve_trunk(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, beta
         Ct[:, :, i] .= reshape(Ct_i, nxp, nyp)
         pickup[:, :, i] .= reshape(pickup_i, nxp, nyp)
     end
-    any(1 .- sum(w; dims=3) .> p.max_error) && _count!(m, :supplylim)
+    any(1 .- sum(w; dims = 3) .> p.max_error) && _count!(m, :supplylim)
     qs = Ct .* s.us
     qn = Ct .* s.un
-    steady && return (; Ct, qs, qn, pickup, w, w_init, w_air, w_bed, q=hypot.(qs, qn))
+    steady && return (; Ct, qs, qn, pickup, w, w_init, w_air, w_bed, q = hypot.(qs, qn))
     return (; Ct, qs, qn, pickup, w, w_init, w_air, w_bed)
 end
 
@@ -281,8 +299,10 @@ function solve_euler_forward(s::AeolisState, m::AeolisModel, dt::Real)
         Cg[:, 1] .= Cg[:, end - 1]
         Cg[:, end] .= Cg[:, 2]
         @views pickup[:, :, i] .= dt .*
-                                  (min.(s.Cu[:, :, i], s.mass[:, :, 1, i] .+ Ct[:, :, i]) .-
-                                   Ct[:, :, i]) ./ Ts
+            (
+            min.(s.Cu[:, :, i], s.mass[:, :, 1, i] .+ Ct[:, :, i]) .-
+                Ct[:, :, i]
+        ) ./ Ts
         C = Cg[2:(end - 1), 2:(end - 1)]
         W = Cg[1:(end - 2), 2:(end - 1)]
         E = Cg[3:end, 2:(end - 1)]
@@ -292,12 +312,12 @@ function solve_euler_forward(s::AeolisState, m::AeolisModel, dt::Real)
         un = s.un[:, :, i]
         ds, dn = s.ds, s.dn
         new = @. C + ix1 * (-dt * us * (C - W) / ds - dt * un * (C - S) / dn) +
-                 ix2 * (+dt * us * (C - E) / ds - dt * un * (C - S) / dn) +
-                 ix3 * (+dt * us * (C - E) / ds + dt * un * (C - N) / dn) +
-                 ix4 * (-dt * us * (C - W) / ds + dt * un * (C - N) / dn) + pickup[:, :, i]
+            ix2 * (+dt * us * (C - E) / ds - dt * un * (C - S) / dn) +
+            ix3 * (+dt * us * (C - E) / ds + dt * un * (C - N) / dn) +
+            ix4 * (-dt * us * (C - W) / ds + dt * un * (C - N) / dn) + pickup[:, :, i]
         Ct[:, :, i] .= new
     end
-    return (; Ct, qs=Ct .* s.us, qn=Ct .* s.un, pickup, w, w_init, w_air, w_bed)
+    return (; Ct, qs = Ct .* s.us, qn = Ct .* s.un, pickup, w, w_init, w_air, w_bed)
 end
 
 """
@@ -311,8 +331,10 @@ With `steady = true` it is AeoLiS's `solve_steadystatepieter` (`solver = steadys
 any scheme): the same face fluxes without the time derivative, so each step solves for the
 concentration in equilibrium with the current wind and bed; `alpha` is then ignored.
 """
-function solve_pieter(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, beta::Real,
-                      linsolve; steady::Bool=false)
+function solve_pieter(
+        s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, beta::Real,
+        linsolve; steady::Bool = false
+    )
     p = m.p
     l = m.prev
     nxp, nyp = m.nx + 1, m.ny + 1
@@ -322,7 +344,7 @@ function solve_pieter(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, bet
     Ts = p.T
     w_init, w_air, w_bed = compute_weights(s, m)
     if m.time == 0
-        return (; w=steady ? _grain_dist_weights(m) : _initial_weights(s, m, w_init))
+        return (; w = steady ? _grain_dist_weights(m) : _initial_weights(s, m, w_init))
     end
     steady && (alpha = 1.0)
     w = copy(w_init)
@@ -376,8 +398,12 @@ function solve_pieter(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, bet
             @views A0[1, :] .-= dn[1, :] .* ufs[2, :] .* ixfs[2, :] .* alpha
             @views Ap1[1, :] .-= dn[1, :] .* ufs[2, :] .* (1 .- ixfs[2, :]) .* alpha
         elseif bo != :flux
-            throw(UnsupportedOptionError(:boundary_offshore, bo,
-                                         "the pieter solver supports flux, constant and gradient offshore boundaries"))
+            throw(
+                UnsupportedOptionError(
+                    :boundary_offshore, bo,
+                    "the pieter solver supports flux, constant and gradient offshore boundaries"
+                )
+            )
         end
         if bn == :constant
             A0[end, :] .= 1
@@ -387,12 +413,16 @@ function solve_pieter(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, bet
             Am1[end, :] .= 0
         elseif bn == :gradient
             @views A0[end, :] .+= dn[end, :] .* ufs[end - 1, :] .* (1 .- ixfs[end - 1, :]) .*
-                                  alpha
+                alpha
             @views Am1[end, :] .+= dn[end, :] .* ufs[end - 1, :] .* ixfs[end - 1, :] .*
-                                   alpha
+                alpha
         elseif bn != :flux
-            throw(UnsupportedOptionError(:boundary_onshore, bn,
-                                         "the pieter solver supports flux, constant and gradient onshore boundaries"))
+            throw(
+                UnsupportedOptionError(
+                    :boundary_onshore, bn,
+                    "the pieter solver supports flux, constant and gradient onshore boundaries"
+                )
+            )
         end
         if bl == :constant
             for c in (1, nyp)
@@ -406,24 +436,32 @@ function solve_pieter(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, bet
             @views A0[:, 1] .-= ds[:, 1] .* ufn[:, 2] .* ixfn[:, 2] .* alpha
             @views Apx[:, 1] .-= ds[:, 1] .* ufn[:, 2] .* (1 .- ixfn[:, 2]) .* alpha
             @views A0[:, end] .+= ds[:, end] .* ufn[:, end - 1] .* (1 .- ixfn[:, end - 1]) .*
-                                  alpha
+                alpha
             @views Amx[:, end] .+= ds[:, end] .* ufn[:, end - 1] .* ixfn[:, end - 1] .*
-                                   alpha
+                alpha
         elseif bl == :circular
             @views A0[:, 1] .-= ds[:, 1] .* ufn[:, 1] .* (1 .- ixfn[:, 1]) .* alpha
             @views Amx[:, 1] .-= ds[:, 1] .* ufn[:, 1] .* ixfn[:, 1] .* alpha
             @views A0[:, end] .+= ds[:, end] .* ufn[:, end] .* ixfn[:, end] .* alpha
             @views Apx[:, end] .+= ds[:, end] .* ufn[:, end] .* (1 .- ixfn[:, end]) .* alpha
         elseif bl != :flux
-            throw(UnsupportedOptionError(:boundary_lateral, bl,
-                                         "the pieter solver supports flux, constant, gradient and circular lateral boundaries"))
+            throw(
+                UnsupportedOptionError(
+                    :boundary_lateral, bl,
+                    "the pieter solver supports flux, constant, gradient and circular lateral boundaries"
+                )
+            )
         end
         n = nxp * nyp
         j = nxp
         ny = m.ny
-        A = diags((vec(Apx)[1:j], vec(Amx)[(j + 1):end], vec(Am1)[2:end], vec(A0),
-                   vec(Ap1)[1:(end - 1)], vec(Apx)[(j + 1):end], vec(Amx)[1:j]),
-                  (-j * ny, -j, -1, 0, 1, j, j * ny), n)
+        A = diags(
+            (
+                vec(Apx)[1:j], vec(Amx)[(j + 1):end], vec(Am1)[2:end], vec(A0),
+                vec(Ap1)[1:(end - 1)], vec(Apx)[(j + 1):end], vec(Amx)[1:j],
+            ),
+            (-j * ny, -j, -1, 0, 1, j, j * ny), n
+        )
         renormalize_weights!(w, i)
         cache = nothing
         conv = false
@@ -436,27 +474,37 @@ function solve_pieter(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, bet
             C = Ct[:, :, i]
             Cxs = zeros(nxp + 1, nyp)
             Cxn = zeros(nxp, nyp + 1)
-            @views Cxs[2:(end - 1), :] .= G .* (alpha .* C[1:(end - 1), :] .+
-                                                (1 - alpha) .* lC[1:(end - 1), :]) .+
-                                          (1 .- G) .* (alpha .* C[2:end, :] .+
-                                                       (1 - alpha) .* lC[2:end, :])
-            @views Cxn[:, 2:(end - 1)] .= Gn .* (alpha .* C[:, 1:(end - 1)] .+
-                                                 (1 - alpha) .* lC[:, 1:(end - 1)]) .+
-                                          (1 .- Gn) .* (alpha .* C[:, 2:end] .+
-                                                        (1 - alpha) .* lC[:, 2:end])
+            @views Cxs[2:(end - 1), :] .= G .* (
+                alpha .* C[1:(end - 1), :] .+
+                    (1 - alpha) .* lC[1:(end - 1), :]
+            ) .+
+                (1 .- G) .* (
+                alpha .* C[2:end, :] .+
+                    (1 - alpha) .* lC[2:end, :]
+            )
+            @views Cxn[:, 2:(end - 1)] .= Gn .* (
+                alpha .* C[:, 1:(end - 1)] .+
+                    (1 - alpha) .* lC[:, 1:(end - 1)]
+            ) .+
+                (1 .- Gn) .* (
+                alpha .* C[:, 2:end] .+
+                    (1 - alpha) .* lC[:, 2:end]
+            )
             if bl == :circular
                 @views Cxn[:, 1] .= ixfn[:, 1] .*
-                                    (alpha .* C[:, end] .+ (1 - alpha) .* lC[:, end]) .+
-                                    (1 .- ixfn[:, 1]) .*
-                                    (alpha .* C[:, 1] .+ (1 - alpha) .* lC[:, 1])
+                    (alpha .* C[:, end] .+ (1 - alpha) .* lC[:, end]) .+
+                    (1 .- ixfn[:, 1]) .*
+                    (alpha .* C[:, 1] .+ (1 - alpha) .* lC[:, 1])
                 # solve_steadystatepieter does not copy the face to the last lateral face,
                 # which keeps 0
                 steady || (Cxn[:, end] .= Cxn[:, 1])
             end
             D_i = dsdn ./ Ts .* (alpha .* C .+ (1 - alpha) .* lC)
             A_i = dsdn ./ Ts .* s.mass[:, :, 1, i] .+ D_i
-            U_i = dsdn ./ Ts .* (w[:, :, i] .* alpha .* s.Cu[:, :, i] .+
-                                 (1 - alpha) .* l.w[:, :, i] .* l.Cu[:, :, i])
+            U_i = dsdn ./ Ts .* (
+                w[:, :, i] .* alpha .* s.Cu[:, :, i] .+
+                    (1 - alpha) .* l.w[:, :, i] .* l.Cu[:, :, i]
+            )
             E_i = min.(U_i, A_i)
             y = zeros(nxp, nyp)
             steady || (y .-= dsdn ./ dt .* (C .- lC))
@@ -467,7 +515,7 @@ function solve_pieter(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, bet
             @views y[:, 1:(end - 1)] .-= ds[:, 1:(end - 1)] .* Fn .* Cxn[:, 2:(end - 1)]
             if bo == :flux
                 @views y[1, :] .+= dn[1, :] .* ufs[1, :] .* s.Cu0[1, :, i] .*
-                                   p.offshore_flux
+                    p.offshore_flux
             elseif bo == :constant
                 # solve_steadystatepieter puts the flux where solve_pieter puts 0
                 y[1, :] .= steady ? p.constant_offshore_flux : 0
@@ -476,7 +524,7 @@ function solve_pieter(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, bet
             end
             if bn == :flux
                 @views y[end, :] .+= dn[end, :] .* ufs[end, :] .* s.Cu0[end, :, i] .*
-                                     p.onshore_flux
+                    p.onshore_flux
             elseif bn == :constant
                 y[end, :] .= steady ? p.constant_onshore_flux : 0
             elseif bn == :gradient
@@ -485,7 +533,7 @@ function solve_pieter(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, bet
             if bl == :flux
                 @views y[:, 1] .+= ds[:, 1] .* ufn[:, 1] .* s.Cu0[:, 1, i] .* p.lateral_flux
                 @views y[:, end] .-= ds[:, end] .* ufn[:, end] .* s.Cu0[:, end, i] .*
-                                     p.lateral_flux
+                    p.lateral_flux
             elseif bl == :constant
                 y[:, 1] .= 0
                 y[:, end] .= 0
@@ -525,11 +573,11 @@ function solve_pieter(s::AeolisState, m::AeolisModel, dt::Real, alpha::Real, bet
         conv ||
             @warn "iteration not converged" nrcells = count(ixc) fraction = i time = m.time
     end
-    any(1 .- sum(w; dims=3) .> p.max_error) && _count!(m, :supplylim)
+    any(1 .- sum(w; dims = 3) .> p.max_error) && _count!(m, :supplylim)
     qs = Ct .* s.us
     qn = Ct .* s.un
     steady && return (; Ct, qs, qn, pickup, w, w_init, w_air, w_bed)   # no q, as in AeoLiS
-    return (; Ct, qs, qn, pickup, w, w_init, w_air, w_bed, q=hypot.(qs, qn))
+    return (; Ct, qs, qn, pickup, w, w_init, w_air, w_bed, q = hypot.(qs, qn))
 end
 
 """
@@ -565,7 +613,7 @@ function solve_steady_state(s::AeolisState, m::AeolisModel, dt::Real)
     Ct, pickup = sweep!(Ct, copy(s.Cu), s.mass, dt, p.T, s.ds, s.dn, s.us, s.un, w)
     qs = Ct .* s.us
     qn = Ct .* s.un
-    return (; Ct, qs, qn, pickup, w, w_init, w_air, w_bed, q=hypot.(qs, qn))
+    return (; Ct, qs, qn, pickup, w, w_init, w_air, w_bed, q = hypot.(qs, qn))
 end
 
 """
@@ -611,7 +659,7 @@ function sweep!(Ct, Cu, mass, dt, Ts, ds, dn, us, un, w)
     ufn[:, end, :] .= ufn[:, 1, :]
     k = 0
     Ct_last = copy(Ct)
-    while k == 0 || any(abs.(Ct[:, :, 1] .- Ct_last[:, :, 1]) .> 1e-10)
+    while k == 0 || any(abs.(Ct[:, :, 1] .- Ct_last[:, :, 1]) .> 1.0e-10)
         Ct_last = copy(Ct)
         if circ_lateral
             a, b = copy(Ct[:, end, 1]), copy(Ct[:, 1, 1])
@@ -659,20 +707,20 @@ function _sweep_quadrants!(Ct, Cu, mass, pickup, dt, Ts, ds, dn, ufs, ufn, w, vi
     # quadrant 1: wind towards +x and +y
     for n in 1:(NY - 1), s in 1:(NX - 1)
         if !V(n, s) && FN(n, s, 0) >= 0 && FS(n, s, 0) >= 0 && FN(n + 1, s, 0) >= 0 &&
-           FS(n, s + 1, 0) >= 0
+                FS(n, s + 1, 0) >= 0
             for f in 0:(nf - 1)
                 num = C(n - 1, s, f) * FN(n, s, f) * DS(n, s) +
-                      C(n, s - 1, f) * FS(n, s, f) * DN(n, s) +
-                      WC(n, s, f) * DS(n, s) * DN(n, s) / Ts
+                    C(n, s - 1, f) * FS(n, s, f) * DN(n, s) +
+                    WC(n, s, f) * DS(n, s) * DN(n, s) / Ts
                 den = FN(n + 1, s, f) * DS(n, s) + FS(n, s + 1, f) * DN(n, s) +
-                      DS(n, s) * DN(n, s) / Ts
+                    DS(n, s) * DN(n, s) / Ts
                 setC!(num / den, n, s, f)
                 setP!((WC(n, s, f) - C(n, s, f)) * dt / Ts, n, s, f)
                 if P(n, s, f) > M(n, s, f)
                     setP!(M(n, s, f), n, s, f)
                     num = C(n - 1, s, f) * FN(n, s, f) * DS(n, s) +
-                          C(n, s - 1, f) * FS(n, s, f) * DN(n, s) +
-                          P(n, s, f) * DS(n, s) * DN(n, s) / dt
+                        C(n, s - 1, f) * FS(n, s, f) * DN(n, s) +
+                        P(n, s, f) * DS(n, s) * DN(n, s) / dt
                     den = FN(n + 1, s, f) * DS(n, s) + FS(n, s + 1, f) * DN(n, s)
                     setC!(num / den, n, s, f)
                 end
@@ -683,20 +731,20 @@ function _sweep_quadrants!(Ct, Cu, mass, pickup, dt, Ts, ds, dn, ufs, ufn, w, vi
     # quadrant 2: towards -x and +y
     for n in 1:(NY - 1), s in (NX - 2):-1:0
         if !V(n, s) && FN(n, s, 0) >= 0 && FS(n, s, 0) <= 0 && FN(n + 1, s, 0) >= 0 &&
-           FS(n, s + 1, 0) <= 0
+                FS(n, s + 1, 0) <= 0
             for f in 0:(nf - 1)
                 num = C(n - 1, s, f) * FN(n, s, f) * DS(n, s) +
-                      -C(n, s + 1, f) * FS(n, s + 1, f) * DN(n, s) +
-                      WC(n, s, f) * DS(n, s) * DN(n, s) / Ts
+                    -C(n, s + 1, f) * FS(n, s + 1, f) * DN(n, s) +
+                    WC(n, s, f) * DS(n, s) * DN(n, s) / Ts
                 den = FN(n + 1, s, f) * DS(n, s) + -FS(n, s, f) * DN(n, s) +
-                      DS(n, s) * DN(n, s) / Ts
+                    DS(n, s) * DN(n, s) / Ts
                 setC!(num / den, n, s, f)
                 setP!((WC(n, s, f) - C(n, s, f)) * dt / Ts, n, s, f)
                 if P(n, s, f) > M(n, s, f)
                     setP!(M(n, s, f), n, s, f)
                     num = C(n - 1, s, f) * FN(n, s, f) * DS(n, s) +
-                          -C(n, s + 1, f) * FS(n, s + 1, f) * DN(n, s) +
-                          P(n, s, f) * DS(n, s) * DN(n, s) / dt
+                        -C(n, s + 1, f) * FS(n, s + 1, f) * DN(n, s) +
+                        P(n, s, f) * DS(n, s) * DN(n, s) / dt
                     den = FN(n + 1, s, f) * DS(n, s) + -FS(n, s, f) * DN(n, s)
                     setC!(num / den, n, s, f)
                 end
@@ -707,20 +755,20 @@ function _sweep_quadrants!(Ct, Cu, mass, pickup, dt, Ts, ds, dn, ufs, ufn, w, vi
     # quadrant 3: towards -x and -y (AeoLiS uses dn for the y-faces here)
     for n in (NY - 2):-1:0, s in (NX - 2):-1:0
         if !V(n, s) && FN(n, s, 0) <= 0 && FS(n, s, 0) <= 0 && FN(n + 1, s, 0) <= 0 &&
-           FS(n, s + 1, 0) <= 0
+                FS(n, s + 1, 0) <= 0
             for f in 0:(nf - 1)
                 num = -C(n + 1, s, f) * FN(n + 1, s, f) * DN(n, s) +
-                      -C(n, s + 1, f) * FS(n, s + 1, f) * DN(n, s) +
-                      WC(n, s, f) * DS(n, s) * DN(n, s) / Ts
+                    -C(n, s + 1, f) * FS(n, s + 1, f) * DN(n, s) +
+                    WC(n, s, f) * DS(n, s) * DN(n, s) / Ts
                 den = -FN(n, s, f) * DN(n, s) + -FS(n, s, f) * DN(n, s) +
-                      DS(n, s) * DN(n, s) / Ts
+                    DS(n, s) * DN(n, s) / Ts
                 setC!(num / den, n, s, f)
                 setP!((WC(n, s, f) - C(n, s, f)) * dt / Ts, n, s, f)
                 if P(n, s, f) > M(n, s, f)
                     setP!(M(n, s, f), n, s, f)
                     num = -C(n + 1, s, f) * FN(n + 1, s, f) * DN(n, s) +
-                          -C(n, s + 1, f) * FS(n, s + 1, f) * DN(n, s) +
-                          P(n, s, f) * DS(n, s) * DN(n, s) / dt
+                        -C(n, s + 1, f) * FS(n, s + 1, f) * DN(n, s) +
+                        P(n, s, f) * DS(n, s) * DN(n, s) / dt
                     den = -FN(n, s, f) * DN(n, s) + -FS(n, s, f) * DN(n, s)
                     setC!(num / den, n, s, f)
                 end
@@ -731,20 +779,20 @@ function _sweep_quadrants!(Ct, Cu, mass, pickup, dt, Ts, ds, dn, ufs, ufn, w, vi
     # quadrant 4: towards +x and -y (AeoLiS uses dn for the y-faces here)
     for n in (NY - 2):-1:0, s in 1:(NX - 1)
         if !V(n, s) && FN(n, s, 0) <= 0 && FS(n, s, 0) >= 0 && FN(n + 1, s, 0) <= 0 &&
-           FS(n, s + 1, 0) >= 0
+                FS(n, s + 1, 0) >= 0
             for f in 0:(nf - 1)
                 num = C(n, s - 1, f) * FS(n, s, f) * DN(n, s) +
-                      -C(n + 1, s, f) * FN(n + 1, s, f) * DN(n, s) +
-                      WC(n, s, f) * DS(n, s) * DN(n, s) / Ts
+                    -C(n + 1, s, f) * FN(n + 1, s, f) * DN(n, s) +
+                    WC(n, s, f) * DS(n, s) * DN(n, s) / Ts
                 den = FS(n, s + 1, f) * DN(n, s) + -FN(n, s, f) * DN(n, s) +
-                      DS(n, s) * DN(n, s) / Ts
+                    DS(n, s) * DN(n, s) / Ts
                 setC!(num / den, n, s, f)
                 setP!((WC(n, s, f) - C(n, s, f)) * dt / Ts, n, s, f)
                 if P(n, s, f) > M(n, s, f)
                     setP!(M(n, s, f), n, s, f)
                     num = C(n, s - 1, f) * FS(n, s, f) * DN(n, s) +
-                          -C(n + 1, s, f) * FN(n + 1, s, f) * DN(n, s) +
-                          P(n, s, f) * DS(n, s) * DN(n, s) / dt
+                        -C(n + 1, s, f) * FN(n + 1, s, f) * DN(n, s) +
+                        P(n, s, f) * DS(n, s) * DN(n, s) / dt
                     den = FS(n, s + 1, f) * DN(n, s) + -FN(n, s, f) * DN(n, s)
                     setC!(num / den, n, s, f)
                 end
@@ -841,7 +889,7 @@ function _equilibrium_operator(s, m, i)
             push!(J, up)
             push!(V, len_to * v / s.dsdn[to])
         end
-        if from != 0
+        return if from != 0
             push!(I, from)
             push!(J, up)
             push!(V, -len_from * v / s.dsdn[from])
@@ -850,7 +898,7 @@ function _equilibrium_operator(s, m, i)
     # a boundary face of cell c; `sgn` is +1 when a positive velocity enters the cell
     function edge!(c, sgn, v, len, kind, Cin)
         vin = sgn * v
-        if kind == :gradient || vin < 0
+        return if kind == :gradient || vin < 0
             push!(I, c)
             push!(J, c)
             push!(V, len * vin / s.dsdn[c])
@@ -860,14 +908,26 @@ function _equilibrium_operator(s, m, i)
     end
     bo, bn, bl = p.boundary_offshore, p.boundary_onshore, p.boundary_lateral
     bo in (:flux, :constant, :gradient) ||
-        throw(UnsupportedOptionError(:boundary_offshore, bo,
-                                     "SciMLSteadyState supports flux, constant and gradient offshore boundaries"))
+        throw(
+        UnsupportedOptionError(
+            :boundary_offshore, bo,
+            "SciMLSteadyState supports flux, constant and gradient offshore boundaries"
+        )
+    )
     bn in (:flux, :constant, :gradient) ||
-        throw(UnsupportedOptionError(:boundary_onshore, bn,
-                                     "SciMLSteadyState supports flux, constant and gradient onshore boundaries"))
+        throw(
+        UnsupportedOptionError(
+            :boundary_onshore, bn,
+            "SciMLSteadyState supports flux, constant and gradient onshore boundaries"
+        )
+    )
     bl in (:circular, :flux, :gradient) ||
-        throw(UnsupportedOptionError(:boundary_lateral, bl,
-                                     "SciMLSteadyState supports circular, flux and gradient lateral boundaries"))
+        throw(
+        UnsupportedOptionError(
+            :boundary_lateral, bl,
+            "SciMLSteadyState supports circular, flux and gradient lateral boundaries"
+        )
+    )
     us = view(s.us, :, :, i)
     un = view(s.un, :, :, i)
     for c in 1:nyp
@@ -875,12 +935,20 @@ function _equilibrium_operator(s, m, i)
             v = 0.5 * us[a - 1, c] + 0.5 * us[a, c]
             face!(L(a - 1, c), L(a, c), v, s.dn[a - 1, c], s.dn[a, c])
         end
-        edge!(L(1, c), 1, us[1, c], s.dn[1, c], bo,
-              _inflow_concentration(bo, p.offshore_flux, p.constant_offshore_flux,
-                                    s.Cu0[1, c, i], s.u[1, c, i]))
-        edge!(L(nxp, c), -1, us[nxp, c], s.dn[nxp, c], bn,
-              _inflow_concentration(bn, p.onshore_flux, p.constant_onshore_flux,
-                                    s.Cu0[nxp, c, i], s.u[nxp, c, i]))
+        edge!(
+            L(1, c), 1, us[1, c], s.dn[1, c], bo,
+            _inflow_concentration(
+                bo, p.offshore_flux, p.constant_offshore_flux,
+                s.Cu0[1, c, i], s.u[1, c, i]
+            )
+        )
+        edge!(
+            L(nxp, c), -1, us[nxp, c], s.dn[nxp, c], bn,
+            _inflow_concentration(
+                bn, p.onshore_flux, p.constant_onshore_flux,
+                s.Cu0[nxp, c, i], s.u[nxp, c, i]
+            )
+        )
     end
     if nyp > 1
         for a in 1:nxp
@@ -892,10 +960,14 @@ function _equilibrium_operator(s, m, i)
                 v = 0.5 * un[a, nyp] + 0.5 * un[a, 1]
                 face!(L(a, nyp), L(a, 1), v, s.ds[a, nyp], s.ds[a, 1])
             else
-                edge!(L(a, 1), 1, un[a, 1], s.ds[a, 1], bl,
-                      _inflow_concentration(bl, p.lateral_flux, 0.0, s.Cu0[a, 1, i], 0.0))
-                edge!(L(a, nyp), -1, un[a, nyp], s.ds[a, nyp], bl,
-                      _inflow_concentration(bl, p.lateral_flux, 0.0, s.Cu0[a, nyp, i], 0.0))
+                edge!(
+                    L(a, 1), 1, un[a, 1], s.ds[a, 1], bl,
+                    _inflow_concentration(bl, p.lateral_flux, 0.0, s.Cu0[a, 1, i], 0.0)
+                )
+                edge!(
+                    L(a, nyp), -1, un[a, nyp], s.ds[a, nyp], bl,
+                    _inflow_concentration(bl, p.lateral_flux, 0.0, s.Cu0[a, nyp, i], 0.0)
+                )
             end
         end
     end
@@ -916,7 +988,7 @@ function _diagonal_positions(A)
     return d
 end
 
-struct _EquilibriumRHS{M,V}
+struct _EquilibriumRHS{M, V}
     A::M
     b::V
     wCu::V
@@ -937,7 +1009,7 @@ end
 function _equilibrium_jacobian!(J, u, f::_EquilibriumRHS)
     A = f.A
     if J isa SparseArrays.SparseMatrixCSC && SparseArrays.getcolptr(J) == A.colptr &&
-       SparseArrays.rowvals(J) == A.rowval
+            SparseArrays.rowvals(J) == A.rowval
         nz = SparseArrays.nonzeros(J)
         copyto!(nz, SparseArrays.nonzeros(A))
         @inbounds for k in eachindex(u)
@@ -975,7 +1047,7 @@ function solve_sciml_steady_state(s::AeolisState, m::AeolisModel, dt::Real, solv
         mlim = vec(s.mass[:, :, 1, i]) .* (p.T / dt)
         rhs = _EquilibriumRHS(A, b, wCu, mlim, Ti, _diagonal_positions(A))
         jac = (J, u, _, _) -> _equilibrium_jacobian!(J, u, rhs)
-        fun = SciMLBase.ODEFunction{true}(rhs; jac, jac_prototype=copy(A))
+        fun = SciMLBase.ODEFunction{true}(rhs; jac, jac_prototype = copy(A))
         u0 = max.(vec(s.Ct[:, :, i]), 0.0)
         prob = SciMLBase.SteadyStateProblem(fun, u0)
         sol = solve(prob, solver.alg; solver.kwargs...)
@@ -990,8 +1062,8 @@ function solve_sciml_steady_state(s::AeolisState, m::AeolisModel, dt::Real, solv
         Ct[:, :, i] .= reshape(C, nxp, nyp)
         pickup[:, :, i] .= reshape((E .- C) .* Ti .* dt, nxp, nyp)
     end
-    any(1 .- sum(w; dims=3) .> p.max_error) && _count!(m, :supplylim)
+    any(1 .- sum(w; dims = 3) .> p.max_error) && _count!(m, :supplylim)
     qs = Ct .* s.us
     qn = Ct .* s.un
-    return (; Ct, qs, qn, pickup, w, w_init, w_air, w_bed, q=hypot.(qs, qn))
+    return (; Ct, qs, qn, pickup, w, w_init, w_air, w_bed, q = hypot.(qs, qn))
 end

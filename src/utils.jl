@@ -9,14 +9,14 @@ Rotate the points `(x, y)` by `alpha` degrees about `origin`, in the sense AeoLi
 row vector `[x y]` is multiplied by `[cos a -sin a; sin a cos a]`, so a positive angle turns
 the points clockwise.
 """
-function rotate(x::AbstractArray, y::AbstractArray, alpha::Real; origin=(0.0, 0.0))
+function rotate(x::AbstractArray, y::AbstractArray, alpha::Real; origin = (0.0, 0.0))
     a = alpha / 180.0 * pi
     c, s = cos(a), sin(a)
     xr = x .- origin[1]
     yr = y .- origin[2]
     return (xr .* c .+ yr .* s .+ origin[1], .-xr .* s .+ yr .* c .+ origin[2])
 end
-function rotate(x::Real, y::Real, alpha::Real; origin=(0.0, 0.0))
+function rotate(x::Real, y::Real, alpha::Real; origin = (0.0, 0.0))
     a = alpha / 180.0 * pi
     c, s = cos(a), sin(a)
     xr, yr = x - origin[1], y - origin[2]
@@ -29,7 +29,7 @@ end
 [`rotate`](@ref) in place: `x` and `y` are overwritten by the rotated points, with the
 same arithmetic and so the same values.
 """
-function rotate!(x::AbstractArray, y::AbstractArray, alpha::Real; origin=(0.0, 0.0))
+function rotate!(x::AbstractArray, y::AbstractArray, alpha::Real; origin = (0.0, 0.0))
     a = alpha / 180.0 * pi
     c, s = cos(a), sin(a)
     o1, o2 = origin
@@ -48,8 +48,8 @@ end
 `x` divided by its sum along `dim` (or by `ref`), with `fill` where the divisor is zero
 (numpy-style `normalize` of AeoLiS).
 """
-function normalize_along(x::AbstractArray, dim::Integer; ref=nothing, fill=0.0)
-    r = ref === nothing ? sum(x; dims=dim) : ref
+function normalize_along(x::AbstractArray, dim::Integer; ref = nothing, fill = 0.0)
+    r = ref === nothing ? sum(x; dims = dim) : ref
     return broadcast((a, b) -> b != 0 ? a / b : oftype(a, fill), x, r)
 end
 
@@ -58,7 +58,7 @@ end
 
 Replace the values of `x` in `(-max_error, 0)` by `replacement`.
 """
-function prevent_tiny_negatives!(x::AbstractArray, max_error=1e-10, replacement=0.0)
+function prevent_tiny_negatives!(x::AbstractArray, max_error = 1.0e-10, replacement = 0.0)
     @inbounds for i in eachindex(x)
         if x[i] < 0 && x[i] > -max_error
             x[i] = replacement
@@ -102,8 +102,10 @@ struct CircularSeries{I}
     itp::I
 end
 function CircularSeries(t::AbstractVector, v::AbstractVector)
-    itp = DataInterpolations.LinearInterpolation(Float64.(v), Float64.(t);
-                                                 extrapolation=DataInterpolations.ExtrapolationType.Constant)
+    itp = DataInterpolations.LinearInterpolation(
+        Float64.(v), Float64.(t);
+        extrapolation = DataInterpolations.ExtrapolationType.Constant
+    )
     return CircularSeries(Float64(minimum(t)), Float64(maximum(t)), itp)
 end
 function (c::CircularSeries)(x::Real)
@@ -124,8 +126,10 @@ struct CircularStepSeries{I}
     itp::I
 end
 function CircularStepSeries(t::AbstractVector, v::AbstractVector)
-    itp = DataInterpolations.ConstantInterpolation(Float64.(v), Float64.(t); dir=:left,
-                                                   extrapolation=DataInterpolations.ExtrapolationType.Constant)
+    itp = DataInterpolations.ConstantInterpolation(
+        Float64.(v), Float64.(t); dir = :left,
+        extrapolation = DataInterpolations.ExtrapolationType.Constant
+    )
     return CircularStepSeries(Float64(minimum(t)), Float64(maximum(t)), itp)
 end
 function (c::CircularStepSeries)(x::Real)
@@ -159,7 +163,7 @@ An `n` by `n` sparse matrix with `diagonals[k]` on diagonal `offsets[k]`, placed
 is taken from a shifted copy of a coefficient array.
 """
 function diags(diagonals, offsets, n::Integer)
-    nnz = sum(d -> max(n - abs(d), 0), offsets; init=0)
+    nnz = sum(d -> max(n - abs(d), 0), offsets; init = 0)
     I = Vector{Int}(undef, nnz)
     J = Vector{Int}(undef, nnz)
     V = Vector{Float64}(undef, nnz)
@@ -258,8 +262,10 @@ The matrix `a` padded by `w` cells on every side with its edge values (`numpy.pa
 """
 function pad_edge(a::AbstractMatrix, w::Integer)
     nx, ny = size(a)
-    return [a[clamp(i - w, 1, nx), clamp(j - w, 1, ny)]
-            for i in 1:(nx + 2w), j in 1:(ny + 2w)]
+    return [
+        a[clamp(i - w, 1, nx), clamp(j - w, 1, ny)]
+            for i in 1:(nx + 2w), j in 1:(ny + 2w)
+    ]
 end
 
 """
@@ -270,8 +276,10 @@ Bilinear interpolation of `z[i, j]` given at `(xg[i], yg[j])` to the points `(xq
 `bounds_error=False` does: the cell is found with a left-sided search, clamped to the last
 interval.
 """
-function regular_grid_interp(xg::AbstractVector, yg::AbstractVector, z::AbstractMatrix,
-                             xq::AbstractArray, yq::AbstractArray, fill::Real)
+function regular_grid_interp(
+        xg::AbstractVector, yg::AbstractVector, z::AbstractMatrix,
+        xq::AbstractArray, yq::AbstractArray, fill::Real
+    )
     nxg, nyg = length(xg), length(yg)
     out = similar(xq, Float64)
     @inbounds for k in eachindex(xq, yq)
@@ -285,7 +293,7 @@ function regular_grid_interp(xg::AbstractVector, yg::AbstractVector, z::Abstract
         tx = (x - xg[i]) / (xg[i + 1] - xg[i])
         ty = (y - yg[j]) / (yg[j + 1] - yg[j])
         out[k] = z[i, j] * (1 - tx) * (1 - ty) + z[i, j + 1] * (1 - tx) * ty +
-                 z[i + 1, j] * tx * (1 - ty) + z[i + 1, j + 1] * tx * ty
+            z[i + 1, j] * tx * (1 - ty) + z[i + 1, j + 1] * tx * ty
     end
     return out
 end
@@ -319,7 +327,7 @@ end
 # ---------------------------------------------------------------------------------------
 # Filters
 
-function _gaussian_kernel(sigma::Real, truncate::Real=4.0)
+function _gaussian_kernel(sigma::Real, truncate::Real = 4.0)
     radius = trunc(Int, truncate * sigma + 0.5)
     x = (-radius):radius
     w = exp.(-0.5 .* (x ./ sigma) .^ 2)
@@ -377,8 +385,10 @@ end
 Grain size at `percent` of the cumulative mass of the top layer in every cell (AeoLiS's
 `calc_grain_size`), interpolated linearly and extrapolated beyond the coarsest fraction.
 """
-function grain_size_percentile(grain_size::AbstractVector, mass::AbstractArray,
-                               percent::Real)
+function grain_size_percentile(
+        grain_size::AbstractVector, mass::AbstractArray,
+        percent::Real
+    )
     nx, ny = size(mass, 1), size(mass, 2)
     D = zeros(nx, ny)
     diameters = vcat(0.0, grain_size)
@@ -390,7 +400,7 @@ function grain_size_percentile(grain_size::AbstractVector, mass::AbstractArray,
     return D
 end
 
-function _interp_extrapolate(xp, fp, x)
+function _interp_extrapolate(xp::AbstractVector, fp::AbstractVector, x::Real)
     n = length(xp)
     k = searchsortedfirst(xp, x)
     lo = clamp(k - 1, 1, n - 1)
