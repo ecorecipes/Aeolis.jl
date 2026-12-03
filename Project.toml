@@ -1,6 +1,6 @@
 name = "Aeolis"
 uuid = "275b8ea7-c103-4ed2-bde0-0231911d138f"
-version = "0.1.1"
+version = "0.1.2"
 authors = ["Simon Frost"]
 
 [deps]
