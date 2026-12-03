@@ -348,87 +348,67 @@ ranges most:
 - the tensile strength and fine-root fraction of marram roots, which the
   erosion data cannot separate.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-DeBattisti2020" class="csl-entry">
+<div id="ref-DeBattisti2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-De Battisti, Davide, and John N. Griffin. 2020. “Below-Ground Biomass of
-Plants, with a Key Contribution of Buried Shoots, Increases Foredune
-Resistance to Wave Swash.” *Annals of Botany* 125: 325–34.
-<https://doi.org/10.1093/aob/mcz125>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Jansen1999" class="csl-entry">
-```
-
-Jansen, Michiel J. W. 1999. “Analysis of Variance Designs for Model
-Output.” *Computer Physics Communications* 117: 35–43.
-<https://doi.org/10.1016/S0010-4655(98)00154-4>.
+De Battisti, Davide, and John N. Griffin. 2020. “Below-Ground Biomass of Plants, with a Key Contribution of Buried Shoots, Increases Foredune Resistance to Wave Swash.” *Annals of Botany* 125: 325–34. <https://doi.org/10.1093/aob/mcz125>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Kosmalla2026" class="csl-entry">
+<div id="ref-Jansen1999" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kosmalla, Viktoria, Oliver Lojek, Lukas Ahrenbeck, et al. 2026.
-“Vegetation Effects on Dune Erosion Under Wave Collision: Influence of
-Planting Density, Biomass Distribution and Arrangement in Scaled
-Experiments.” *Coastal Engineering* 204: 104899.
-<https://doi.org/10.1016/j.coastaleng.2025.104899>.
+Jansen, Michiel J. W. 1999. “Analysis of Variance Designs for Model Output.” *Computer Physics Communications* 117: 35–43. <https://doi.org/10.1016/S0010-4655(98)00154-4>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Nolet2018" class="csl-entry">
+<div id="ref-Kosmalla2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Nolet, Corjan, Marinka van Puijenbroek, Juha
-Suomalainen, Juul Limpens, and Michel Riksen. 2018. “UAV-Imaging
-to Model Growth Response of Marram Grass to Sand Burial: Implications
-for Coastal Dune Development.” *Aeolian Research* 31: 50–61.
-<https://doi.org/10.1016/j.aeolia.2017.08.006>.
+Kosmalla, Viktoria, Oliver Lojek, Lukas Ahrenbeck, et al. 2026. “Vegetation Effects on Dune Erosion Under Wave Collision: Influence of Planting Density, Biomass Distribution and Arrangement in Scaled Experiments.” *Coastal Engineering* 204: 104899. <https://doi.org/10.1016/j.coastaleng.2025.104899>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Reijers2021" class="csl-entry">
+<div id="ref-Nolet2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Reijers, Valérie C., Selwyn Hoeks, Jim van Belzen,
-et al. 2021. “Sediment Availability Provokes a Shift from
-Brownian to
-L<span class="nocase">évy</span>-Like Clonal
-Expansion in a Dune Building Grass.” *Ecology Letters* 24: 258–68.
-<https://doi.org/10.1111/ele.13638>.
+Nolet, Corjan, Marinka van Puijenbroek, Juha Suomalainen, Juul Limpens, and Michel Riksen. 2018. “UAV-Imaging to Model Growth Response of Marram Grass to Sand Burial: Implications for Coastal Dune Development.” *Aeolian Research* 31: 50–61. <https://doi.org/10.1016/j.aeolia.2017.08.006>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Saltelli2010" class="csl-entry">
+<div id="ref-Reijers2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Saltelli, Andrea, Paola Annoni, Ivano Azzini, Francesca Campolongo,
-Marco Ratto, and Stefano Tarantola. 2010. “Variance Based Sensitivity
-Analysis of Model Output. Design and Estimator for the Total Sensitivity
-Index.” *Computer Physics Communications* 181: 259–70.
-<https://doi.org/10.1016/j.cpc.2009.09.018>.
+Reijers, Valérie C., Selwyn Hoeks, Jim van Belzen, et al. 2021. “Sediment Availability Provokes a Shift from Brownian to Lévy-Like Clonal Expansion in a Dune Building Grass.” *Ecology Letters* 24: 258–68. <https://doi.org/10.1111/ele.13638>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Saltelli2010" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+```
+
+Saltelli, Andrea, Paola Annoni, Ivano Azzini, Francesca Campolongo, Marco Ratto, and Stefano Tarantola. 2010. “Variance Based Sensitivity Analysis of Model Output. Design and Estimator for the Total Sensitivity Index.” *Computer Physics Communications* 181: 259–70. <https://doi.org/10.1016/j.cpc.2009.09.018>.
 
 ```@raw html
 </div>

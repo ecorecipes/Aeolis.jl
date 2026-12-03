@@ -298,144 +298,107 @@ These traits rest on little evidence and are reported with ranges in
 - **Roots:** the tensile strength of marram roots has not been measured.
 - **Flooding:** survival comes from rhizome fragments, not whole plants.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Aptekar2000" class="csl-entry">
+<div id="ref-Aptekar2000" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Aptekar, Rachel, and Marcel Rejmánek. 2000. “The Effect of Sea-Water
-Submergence on Rhizome Bud Viability of the Introduced
-Ammophila arenaria and the Native
-Leymus mollis in California.” *Journal of
-Coastal Conservation* 6: 107–11. <https://doi.org/10.1007/BF02730474>.
+Aptekar, Rachel, and Marcel Rejmánek. 2000. “The Effect of Sea-Water Submergence on Rhizome Bud Viability of the Introduced Ammophila arenaria and the Native Leymus mollis in California.” *Journal of Coastal Conservation* 6: 107–11. <https://doi.org/10.1007/BF02730474>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Dixon2004" class="csl-entry">
+<div id="ref-Dixon2004" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Dixon, Jennifer M., Michael J. Hilton, and Peter Bannister. 2004.
-“Desmoschoenus spiralis Displacement by
-Ammophila arenaria: The Role of Drought.”
-*New Zealand Journal of Ecology* 28 (2): 207–13.
-<https://newzealandecology.org/nzje/2227>.
+Dixon, Jennifer M., Michael J. Hilton, and Peter Bannister. 2004. “Desmoschoenus spiralis Displacement by Ammophila arenaria: The Role of Drought.” *New Zealand Journal of Ecology* 28 (2): 207–13. <https://newzealandecology.org/nzje/2227>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Homberger2024" class="csl-entry">
+<div id="ref-Homberger2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Homberger, Jan-Markus, Aaron Lynch, Michel Riksen, and Juul Limpens.
-2024. “Growth Response of Dune-Building Grasses to Precipitation.”
-*Ecohydrology* 18 (2): e2634. <https://doi.org/10.1002/eco.2634>.
+Homberger, Jan-Markus, Aaron Lynch, Michel Riksen, and Juul Limpens. 2024. “Growth Response of Dune-Building Grasses to Precipitation.” *Ecohydrology* 18 (2): e2634. <https://doi.org/10.1002/eco.2634>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Homberger2026" class="csl-entry">
+<div id="ref-Homberger2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Homberger, Jan-Markus, Glenn Strypsteen, Abbey L.
-Marcotte, Sasja van Rosmalen, Michel Riksen, and Juul Limpens.
-2026. “Plant-Water Interactions Shape Coastal Dune Evolution in a
-Changing Climate.” *Journal of Hydrology* 668: 134921.
-<https://doi.org/10.1016/j.jhydrol.2026.134921>.
+Homberger, Jan-Markus, Glenn Strypsteen, Abbey L. Marcotte, Sasja van Rosmalen, Michel Riksen, and Juul Limpens. 2026. “Plant-Water Interactions Shape Coastal Dune Evolution in a Changing Climate.” *Journal of Hydrology* 668: 134921. <https://doi.org/10.1016/j.jhydrol.2026.134921>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Keijsers2015" class="csl-entry">
+<div id="ref-Keijsers2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Keijsers, Joep G. S., Alma V. De Groot, and Michel J. P. M. Riksen.
-2015. “Vegetation and Sedimentation on Coastal Foredunes.”
-*Geomorphology* 228: 723–34.
-<https://doi.org/10.1016/j.geomorph.2014.10.027>.
+Keijsers, Joep G. S., Alma V. De Groot, and Michel J. P. M. Riksen. 2015. “Vegetation and Sedimentation on Coastal Foredunes.” *Geomorphology* 228: 723–34. <https://doi.org/10.1016/j.geomorph.2014.10.027>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Lammers2024" class="csl-entry">
+<div id="ref-Lammers2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Lammers, Carlijn, Paul M. J. Berghuis, Angeles G.
-Mayor, Valérie C. Reijers, Max Rietkerk, and Tjisse van der
-Heide. 2024. “Extreme Heat and Drought Did Not Affect
-Interspecific Interactions Between Dune Grasses.” *Estuarine, Coastal
-and Shelf Science* 311: 109020.
-<https://doi.org/10.1016/j.ecss.2024.109020>.
+Lammers, Carlijn, Paul M. J. Berghuis, Angeles G. Mayor, Valérie C. Reijers, Max Rietkerk, and Tjisse van der Heide. 2024. “Extreme Heat and Drought Did Not Affect Interspecific Interactions Between Dune Grasses.” *Estuarine, Coastal and Shelf Science* 311: 109020. <https://doi.org/10.1016/j.ecss.2024.109020>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Nolet2018" class="csl-entry">
+<div id="ref-Nolet2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Nolet, Corjan, Marinka van Puijenbroek, Juha
-Suomalainen, Juul Limpens, and Michel Riksen. 2018. “UAV-Imaging
-to Model Growth Response of Marram Grass to Sand Burial: Implications
-for Coastal Dune Development.” *Aeolian Research* 31: 50–61.
-<https://doi.org/10.1016/j.aeolia.2017.08.006>.
+Nolet, Corjan, Marinka van Puijenbroek, Juha Suomalainen, Juul Limpens, and Michel Riksen. 2018. “UAV-Imaging to Model Growth Response of Marram Grass to Sand Burial: Implications for Coastal Dune Development.” *Aeolian Research* 31: 50–61. <https://doi.org/10.1016/j.aeolia.2017.08.006>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Reijers2021" class="csl-entry">
+<div id="ref-Reijers2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Reijers, Valérie C., Selwyn Hoeks, Jim van Belzen,
-et al. 2021. “Sediment Availability Provokes a Shift from
-Brownian to
-L<span class="nocase">évy</span>-Like Clonal
-Expansion in a Dune Building Grass.” *Ecology Letters* 24: 258–68.
-<https://doi.org/10.1111/ele.13638>.
+Reijers, Valérie C., Selwyn Hoeks, Jim van Belzen, et al. 2021. “Sediment Availability Provokes a Shift from Brownian to Lévy-Like Clonal Expansion in a Dune Building Grass.” *Ecology Letters* 24: 258–68. <https://doi.org/10.1111/ele.13638>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-vanderPutten1993" class="csl-entry">
+<div id="ref-vanderPutten1993" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-van der Putten, Wim H., Cor van Dijk, and B. A. M.
-Peters. 1993. “Plant-Specific Soil-Borne Diseases Contribute to
-Succession in Foredune Vegetation.” *Nature* 362: 53–56.
-<https://doi.org/10.1038/362053a0>.
+van der Putten, Wim H., Cor van Dijk, and B. A. M. Peters. 1993. “Plant-Specific Soil-Borne Diseases Contribute to Succession in Foredune Vegetation.” *Nature* 362: 53–56. <https://doi.org/10.1038/362053a0>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-vanderStoel2002" class="csl-entry">
+<div id="ref-vanderStoel2002" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-van der Stoel, Corine D., Wim H. van der Putten,
-and Henk Duyts. 2002. “Development of a Negative Plant-Soil
-Feedback in the Expansion Zone of the Clonal Grass
-Ammophila arenaria Following Root Formation
-and Nematode Colonization.” *Journal of Ecology* 90: 978–88.
-<https://doi.org/10.1046/j.1365-2745.2002.00727.x>.
+van der Stoel, Corine D., Wim H. van der Putten, and Henk Duyts. 2002. “Development of a Negative Plant-Soil Feedback in the Expansion Zone of the Clonal Grass Ammophila arenaria Following Root Formation and Nematode Colonization.” *Journal of Ecology* 90: 978–88. <https://doi.org/10.1046/j.1365-2745.2002.00727.x>.
 
 ```@raw html
 </div>

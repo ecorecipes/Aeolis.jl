@@ -174,16 +174,14 @@ q.xgrid_file ≈ p.xgrid_file && q.wind_file ≈ p.wind_file && q.grain_size == 
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-deVries2023" class="csl-entry">
+<div id="ref-deVries2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-de Vries, Sierd, Caroline Hallin, Christa van
-IJzendoorn, et al. 2023. *AeoLiS*. Computer software, version
-3.0.1. <https://github.com/openearth/aeolis-python>.
+de Vries, Sierd, Caroline Hallin, Christa van IJzendoorn, et al. 2023. *AeoLiS*. Computer software, version 3.0.1. <https://github.com/openearth/aeolis-python>.
 
 ```@raw html
 </div>

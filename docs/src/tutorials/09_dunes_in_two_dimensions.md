@@ -101,28 +101,24 @@ crest = [xs[argmax(sol[:zb][:, j, k])] for k in eachindex(sol.t)]
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Kroy2002" class="csl-entry">
+<div id="ref-Kroy2002" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kroy, Klaus, Gerd Sauermann, and Hans J. Herrmann. 2002. “Minimal Model
-for Aeolian Sand Dunes.” *Physical Review E* 66: 031302.
-<https://doi.org/10.1103/PhysRevE.66.031302>.
+Kroy, Klaus, Gerd Sauermann, and Hans J. Herrmann. 2002. “Minimal Model for Aeolian Sand Dunes.” *Physical Review E* 66: 031302. <https://doi.org/10.1103/PhysRevE.66.031302>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Weng1991" class="csl-entry">
+<div id="ref-Weng1991" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Weng, W. S., J. C. R. Hunt, D. J. Carruthers, et al. 1991. “Air Flow and
-Sand Transport over Sand-Dunes.” In *Aeolian Grain Transport*. Acta
-Mechanica Supplementum. <https://doi.org/10.1007/978-3-7091-6703-8_1>.
+Weng, W. S., J. C. R. Hunt, D. J. Carruthers, et al. 1991. “Air Flow and Sand Transport over Sand-Dunes.” In *Aeolian Grain Transport*. Acta Mechanica Supplementum. <https://doi.org/10.1007/978-3-7091-6703-8_1>.
 
 ```@raw html
 </div>

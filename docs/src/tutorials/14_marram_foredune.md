@@ -263,137 +263,107 @@ because plants changed the run-up and infiltration of the swash.
 
 Both uncertainties are listed with ranges in `marram_info`.
 
+## References
+
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Bonte2021" class="csl-entry">
+<div id="ref-Bonte2021" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bonte, Dries, Femke Batsleer, Sam Provoost, et al. 2021. “Biomorphogenic
-Feedbacks and the Spatial Organization of a Dominant Grass Steer Dune
-Development.” *Frontiers in Ecology and Evolution* 9: 761336.
-<https://doi.org/10.3389/fevo.2021.761336>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-DeBattisti2020" class="csl-entry">
-```
-
-De Battisti, Davide, and John N. Griffin. 2020. “Below-Ground Biomass of
-Plants, with a Key Contribution of Buried Shoots, Increases Foredune
-Resistance to Wave Swash.” *Annals of Botany* 125: 325–34.
-<https://doi.org/10.1093/aob/mcz125>.
+Bonte, Dries, Femke Batsleer, Sam Provoost, et al. 2021. “Biomorphogenic Feedbacks and the Spatial Organization of a Dominant Grass Steer Dune Development.” *Frontiers in Ecology and Evolution* 9: 761336. <https://doi.org/10.3389/fevo.2021.761336>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Feagin2023" class="csl-entry">
+<div id="ref-DeBattisti2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Feagin, Rusty A., Rachel A. Innocenti, Hailey Bond, et al. 2023. “Does
-Vegetation Accelerate Coastal Dune Erosion During Extreme Events?”
-*Science Advances* 9: eadg7135.
-<https://doi.org/10.1126/sciadv.adg7135>.
+De Battisti, Davide, and John N. Griffin. 2020. “Below-Ground Biomass of Plants, with a Key Contribution of Buried Shoots, Increases Foredune Resistance to Wave Swash.” *Annals of Botany* 125: 325–34. <https://doi.org/10.1093/aob/mcz125>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Figlus2014" class="csl-entry">
+<div id="ref-Feagin2023" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Figlus, Jens, Jacob M. Sigren, Anna R. Armitage, and Robert C. Tyler.
-2014. “Erosion of Vegetated Coastal Dunes.” *Coastal Engineering
-Proceedings* 1 (34): sediment.20.
-<https://doi.org/10.9753/icce.v34.sediment.20>.
+Feagin, Rusty A., Rachel A. Innocenti, Hailey Bond, et al. 2023. “Does Vegetation Accelerate Coastal Dune Erosion During Extreme Events?” *Science Advances* 9: eadg7135. <https://doi.org/10.1126/sciadv.adg7135>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Keijsers2015" class="csl-entry">
+<div id="ref-Figlus2014" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Keijsers, Joep G. S., Alma V. De Groot, and Michel J. P. M. Riksen.
-2015. “Vegetation and Sedimentation on Coastal Foredunes.”
-*Geomorphology* 228: 723–34.
-<https://doi.org/10.1016/j.geomorph.2014.10.027>.
+Figlus, Jens, Jacob M. Sigren, Anna R. Armitage, and Robert C. Tyler. 2014. “Erosion of Vegetated Coastal Dunes.” *Coastal Engineering Proceedings* 1 (34): sediment.20. <https://doi.org/10.9753/icce.v34.sediment.20>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Kosmalla2026" class="csl-entry">
+<div id="ref-Keijsers2015" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Kosmalla, Viktoria, Oliver Lojek, Lukas Ahrenbeck, et al. 2026.
-“Vegetation Effects on Dune Erosion Under Wave Collision: Influence of
-Planting Density, Biomass Distribution and Arrangement in Scaled
-Experiments.” *Coastal Engineering* 204: 104899.
-<https://doi.org/10.1016/j.coastaleng.2025.104899>.
+Keijsers, Joep G. S., Alma V. De Groot, and Michel J. P. M. Riksen. 2015. “Vegetation and Sedimentation on Coastal Foredunes.” *Geomorphology* 228: 723–34. <https://doi.org/10.1016/j.geomorph.2014.10.027>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-LaporteFauret2024" class="csl-entry">
+<div id="ref-Kosmalla2026" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Laporte-Fauret, Quentin, Meagan Wengrove, Peter Ruggiero, et al. 2024.
-“A New Approach to Account for Species-Specific Sand Capture by Plants
-in an Aeolian Sediment Transport and Coastal Dune Building Model.”
-*Journal of Geophysical Research: Earth Surface* 129: e2024JF007867.
-<https://doi.org/10.1029/2024JF007867>.
+Kosmalla, Viktoria, Oliver Lojek, Lukas Ahrenbeck, et al. 2026. “Vegetation Effects on Dune Erosion Under Wave Collision: Influence of Planting Density, Biomass Distribution and Arrangement in Scaled Experiments.” *Coastal Engineering* 204: 104899. <https://doi.org/10.1016/j.coastaleng.2025.104899>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Nolet2018" class="csl-entry">
+<div id="ref-LaporteFauret2024" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Nolet, Corjan, Marinka van Puijenbroek, Juha
-Suomalainen, Juul Limpens, and Michel Riksen. 2018. “UAV-Imaging
-to Model Growth Response of Marram Grass to Sand Burial: Implications
-for Coastal Dune Development.” *Aeolian Research* 31: 50–61.
-<https://doi.org/10.1016/j.aeolia.2017.08.006>.
+Laporte-Fauret, Quentin, Meagan Wengrove, Peter Ruggiero, et al. 2024. “A New Approach to Account for Species-Specific Sand Capture by Plants in an Aeolian Sediment Transport and Coastal Dune Building Model.” *Journal of Geophysical Research: Earth Surface* 129: e2024JF007867. <https://doi.org/10.1029/2024JF007867>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Palmsten2012" class="csl-entry">
+<div id="ref-Nolet2018" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Palmsten, Margaret L., and Robert A. Holman. 2012. “Laboratory
-Investigation of Dune Erosion Using Stereo Video.” *Coastal Engineering*
-60: 123–35. <https://doi.org/10.1016/j.coastaleng.2011.09.003>.
+Nolet, Corjan, Marinka van Puijenbroek, Juha Suomalainen, Juul Limpens, and Michel Riksen. 2018. “UAV-Imaging to Model Growth Response of Marram Grass to Sand Burial: Implications for Coastal Dune Development.” *Aeolian Research* 31: 50–61. <https://doi.org/10.1016/j.aeolia.2017.08.006>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Walter2012" class="csl-entry">
+<div id="ref-Palmsten2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Walter, Benjamin, Christof Gromke, and Michael Lehning. 2012.
-“Shear-Stress Partitioning in Live Plant Canopies and Modifications to
-Raupach’s Model.” *Boundary-Layer Meteorology* 144: 217–41.
-<https://doi.org/10.1007/s10546-012-9719-4>.
+Palmsten, Margaret L., and Robert A. Holman. 2012. “Laboratory Investigation of Dune Erosion Using Stereo Video.” *Coastal Engineering* 60: 123–35. <https://doi.org/10.1016/j.coastaleng.2011.09.003>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-Walter2012" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+```
+
+Walter, Benjamin, Christof Gromke, and Michael Lehning. 2012. “Shear-Stress Partitioning in Live Plant Canopies and Modifications to Raupach’s Model.” *Boundary-Layer Meteorology* 144: 217–41. <https://doi.org/10.1007/s10546-012-9719-4>.
 
 ```@raw html
 </div>

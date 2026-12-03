@@ -120,41 +120,34 @@ end
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Bagnold1937" class="csl-entry">
+<div id="ref-Bagnold1937" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Bagnold, R. A. 1937. “The Transport of Sand by Wind.” *The Geographical
-Journal* 89: 409–38. <https://doi.org/10.2307/1786411>.
-
-```@raw html
-</div>
-```
-
-```@raw html
-<div id="ref-Duran2011" class="csl-entry">
-```
-
-Durán, O., P. Claudin, and B. Andreotti. 2011. “On Aeolian Transport:
-Grain-Scale Interactions, Dynamical Mechanisms and Scaling Laws.”
-*Aeolian Research* 3: 243–70.
-<https://doi.org/10.1016/j.aeolia.2011.07.006>.
+Bagnold, R. A. 1937. “The Transport of Sand by Wind.” *The Geographical Journal* 89: 409–38. <https://doi.org/10.2307/1786411>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-vanRijn2020" class="csl-entry">
+<div id="ref-Duran2011" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-van Rijn, L. C., and G. Strypsteen. 2020. “A
-Fully Predictive Model for Aeolian Sand Transport.” *Coastal
-Engineering* 156: 103600.
-<https://doi.org/10.1016/j.coastaleng.2019.103600>.
+Durán, O., P. Claudin, and B. Andreotti. 2011. “On Aeolian Transport: Grain-Scale Interactions, Dynamical Mechanisms and Scaling Laws.” *Aeolian Research* 3: 243–70. <https://doi.org/10.1016/j.aeolia.2011.07.006>.
+
+```@raw html
+</div>
+```
+
+```@raw html
+<div id="ref-vanRijn2020" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
+```
+
+van Rijn, L. C., and G. Strypsteen. 2020. “A Fully Predictive Model for Aeolian Sand Transport.” *Coastal Engineering* 156: 103600. <https://doi.org/10.1016/j.coastaleng.2019.103600>.
 
 ```@raw html
 </div>

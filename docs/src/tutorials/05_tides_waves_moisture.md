@@ -137,17 +137,14 @@ plot!(twinx(), wet30.t ./ 3600, transect(wet30, :TWL)[1, :]; lw=1, ls=:dash, col
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Stockdon2006" class="csl-entry">
+<div id="ref-Stockdon2006" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Stockdon, Hilary F., Rob A. Holman, Peter A. Howd, and Asbury H.
-Sallenger. 2006. “Empirical Parameterization of Setup, Swash, and
-Runup.” *Coastal Engineering* 53: 573–88.
-<https://doi.org/10.1016/j.coastaleng.2005.12.005>.
+Stockdon, Hilary F., Rob A. Holman, Peter A. Howd, and Asbury H. Sallenger. 2006. “Empirical Parameterization of Setup, Swash, and Runup.” *Coastal Engineering* 53: 573–88. <https://doi.org/10.1016/j.coastaleng.2005.12.005>.
 
 ```@raw html
 </div>

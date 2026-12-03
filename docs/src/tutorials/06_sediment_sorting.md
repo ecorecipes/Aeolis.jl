@@ -98,17 +98,14 @@ plot!(fine.t ./ 3600, transect(fine, :qs)[end - 1, 1, :]; lw=2, label="fine sand
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Hoonhout2016" class="csl-entry">
+<div id="ref-Hoonhout2016" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Hoonhout, Bas M., and Sierd de Vries. 2016.
-“A Process-Based Model for Aeolian Sediment Transport and Spatiotemporal
-Varying Sediment Availability.” *Journal of Geophysical Research: Earth
-Surface* 121: 1555–75. <https://doi.org/10.1002/2015JF003692>.
+Hoonhout, Bas M., and Sierd de Vries. 2016. “A Process-Based Model for Aeolian Sediment Transport and Spatiotemporal Varying Sediment Availability.” *Journal of Geophysical Research: Earth Surface* 121: 1555–75. <https://doi.org/10.1002/2015JF003692>.
 
 ```@raw html
 </div>

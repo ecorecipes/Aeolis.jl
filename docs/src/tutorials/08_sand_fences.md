@@ -94,16 +94,14 @@ limited, for example a vegetated or armoured backbeach.
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Okin2008" class="csl-entry">
+<div id="ref-Okin2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Okin, Gregory S. 2008. “A New Model of Wind Erosion in the Presence of
-Vegetation.” *Journal of Geophysical Research: Earth Surface* 113:
-F02S10. <https://doi.org/10.1029/2007JF000758>.
+Okin, Gregory S. 2008. “A New Model of Wind Erosion in the Presence of Vegetation.” *Journal of Geophysical Research: Earth Surface* 113: F02S10. <https://doi.org/10.1029/2007JF000758>.
 
 ```@raw html
 </div>

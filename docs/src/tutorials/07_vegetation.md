@@ -122,52 +122,44 @@ plot!(x, transect(okin, :ustar)[:, 2]; lw=2, label="Okin")
 ## References
 
 ```@raw html
-<div id="refs" class="references csl-bib-body hanging-indent">
+<div id="refs" class="references csl-bib-body hanging-indent" style="margin-top: 0.75em;">
 ```
 
 ```@raw html
-<div id="ref-Duran2013" class="csl-entry">
+<div id="ref-Duran2013" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Durán, Orencio, and Laura J. Moore. 2013. “Vegetation Controls on the
-Maximum Size of Coastal Dunes.” *Proceedings of the National Academy of
-Sciences* 110: 17217–22. <https://doi.org/10.1073/pnas.1307580110>.
+Durán, Orencio, and Laura J. Moore. 2013. “Vegetation Controls on the Maximum Size of Coastal Dunes.” *Proceedings of the National Academy of Sciences* 110: 17217–22. <https://doi.org/10.1073/pnas.1307580110>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Okin2008" class="csl-entry">
+<div id="ref-Okin2008" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Okin, Gregory S. 2008. “A New Model of Wind Erosion in the Presence of
-Vegetation.” *Journal of Geophysical Research: Earth Surface* 113:
-F02S10. <https://doi.org/10.1029/2007JF000758>.
+Okin, Gregory S. 2008. “A New Model of Wind Erosion in the Presence of Vegetation.” *Journal of Geophysical Research: Earth Surface* 113: F02S10. <https://doi.org/10.1029/2007JF000758>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Raupach1992" class="csl-entry">
+<div id="ref-Raupach1992" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Raupach, M. R. 1992. “Drag and Drag Partition on Rough Surfaces.”
-*Boundary-Layer Meteorology* 60: 375–95.
-<https://doi.org/10.1007/BF00155203>.
+Raupach, M. R. 1992. “Drag and Drag Partition on Rough Surfaces.” *Boundary-Layer Meteorology* 60: 375–95. <https://doi.org/10.1007/BF00155203>.
 
 ```@raw html
 </div>
 ```
 
 ```@raw html
-<div id="ref-Raupach1993" class="csl-entry">
+<div id="ref-Raupach1993" class="csl-entry" style="padding-left: 2em; text-indent: -2em; margin-bottom: 0.75em; overflow-wrap: break-word;">
 ```
 
-Raupach, M. R., D. A. Gillette, and J. F. Leys. 1993. “The Effect of
-Roughness Elements on Wind Erosion Threshold.” *Journal of Geophysical
-Research: Atmospheres* 98: 3023–29. <https://doi.org/10.1029/92JD01922>.
+Raupach, M. R., D. A. Gillette, and J. F. Leys. 1993. “The Effect of Roughness Elements on Wind Erosion Threshold.” *Journal of Geophysical Research: Atmospheres* 98: 3023–29. <https://doi.org/10.1029/92JD01922>.
 
 ```@raw html
 </div>
